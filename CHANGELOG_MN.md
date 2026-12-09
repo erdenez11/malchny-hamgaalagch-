@@ -2,6 +2,17 @@
 
 Шинэ өөрчлөлт хамгийн дээр бичигдэнэ.
 
+## 2026-12-09 — 11. Муур, тахиа → other; unknown_eval.py
+- **unknown_eval.py (шинэ):** unknown_test-ийг 3 бүлгээр (бодит орчин / хэцүү / хялбар) live.py-ийн дүрмээр хэмжинэ;
+  зураг бүрийн үр дүнг `unknown_eval_<before|after>.json`-д хадгалж, after-ийг before-тэй ИЖИЛ зургууд дээр харьцуулна.
+  → `presentation/unknown_test_before.png`, `presentation/unknown_test_after.png`.
+- **add_to_other.py (шинэ):** `downloads/`-ээс муур 30 (gatto 15, archive1 Cat 15), тахиа 30 (gallina) → `dataset/other/`.
+  unknown_test-ийн md5-тай давхцахыг шалгаж алгасна (0 давхцал). sources.csv-д бичсэн. Эх файлууд хэвээр.
+- **unknown_test:** муур 6, тахиа 4 → `unknown_test_removed/` (зөөсөн, `moved.csv`); `unknown_list.csv` 36 мөр.
+- `extract.py` → `train.py`: acc 0.895, аюултай recall 0.990, чонын recall 0.94, FA 0.017, T = 0.45, C = 10.
+- **unknown_test (ижил 36):** татгалзсан 42% → 64%, худал дохио 44% → 36%.
+- `make_figures.py`: other 250, тэнхлэг автоматаар. Бүх график шинэчлэгдсэн.
+
 ## 2026-12-09 — 10. "Тодорхойгүй" анги, unknown_test
 - **fetch_other.py (шинэ):** Open Images V7 (validation)-оос 10 ангийн (Person, Chair, Table, Door, Mobile phone,
   Book, Mug, Backpack, Bed, Window) хамгийн том объектыг тайрч `dataset/other/`-д 190 зураг (анги бүр 19).

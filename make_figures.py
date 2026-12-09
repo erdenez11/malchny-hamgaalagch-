@@ -46,7 +46,7 @@ CV_AFTER = [0.889, 0.929, 0.952, 0.939]      # group 5-fold, 3 seed дундаж
 DS_BEFORE = {"horse": 201, "cattle": 200, "sheep": 200, "goat": 200, "camel": 200, "dog": 200,
              "wolf": 200, "bear": 200, "snow_leopard": 200}
 DS_BEFORE[OTHER] = 0                         # "Тодорхойгүй" анги өмнө байгаагүй
-DS_AFTER = {**DS_BEFORE, "wolf": 183, "bear": 124, OTHER: 190}
+DS_AFTER = {**DS_BEFORE, "wolf": 183, "bear": 124, OTHER: 250}
 DS_CLASSES = CLASS_NAMES + [OTHER]
 
 
@@ -148,14 +148,14 @@ def fig_dataset():
         if c in DANGER:
             t.set_color(DANGER_RED)
             t.set_fontweight("bold")
-    ax.set_ylim(0, 230)
-    ax.set_yticks([0, 50, 100, 150, 200], ["0", "50", "100", "150", "200"], color=TEXT2)
+    ax.set_ylim(0, max(DS_AFTER.values()) * 1.12)
+    ax.set_yticks(range(0, 251, 50), [str(v) for v in range(0, 251, 50)], color=TEXT2)
     ax.grid(axis="y", color=GRID, zorder=0)
     clean_axes(ax)
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=False)
     fig.suptitle("Dataset цэвэрлэгээ: анги бүрийн зураг", fontsize=34, fontweight="bold", x=0.02, ha="left")
     fig.text(0.02, 0.875, "Чоно −17 буруу/давхардсан · Баавгай −76 хуулбар · "
-             "Тодорхойгүй +190 (Open Images) · улаан = аюултай", fontsize=20, color=TEXT2)
+             "Тодорхойгүй +250 (хүн, эд зүйл, муур, тахиа)", fontsize=20, color=TEXT2)
     save(fig, "dataset_before_after.png")
 
 

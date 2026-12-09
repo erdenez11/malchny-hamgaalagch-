@@ -18,3 +18,5 @@ audit_*.html
 # сургалтад ороогүй шалгалтын зураг (жагсаалт нь git-д орно)
 unknown_test/*
 !unknown_test/unknown_list.csv
+unknown_test_removed/*
+!unknown_test_removed/moved.csv

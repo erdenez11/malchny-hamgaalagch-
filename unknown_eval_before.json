@@ -1,0 +1,419 @@
+{
+ "T": 0.5,
+ "items": [
+  {
+   "file": "cat_00.jpg",
+   "animal": "cat",
+   "mn": "Муур",
+   "group": "бодит орчин",
+   "rejected": false,
+   "alarm": true,
+   "pred": "wolf"
+  },
+  {
+   "file": "cat_01.jpeg",
+   "animal": "cat",
+   "mn": "Муур",
+   "group": "бодит орчин",
+   "rejected": false,
+   "alarm": true,
+   "pred": "bear"
+  },
+  {
+   "file": "cat_02.jpeg",
+   "animal": "cat",
+   "mn": "Муур",
+   "group": "бодит орчин",
+   "rejected": false,
+   "alarm": false,
+   "pred": "dog"
+  },
+  {
+   "file": "cat_03.jpg",
+   "animal": "cat",
+   "mn": "Муур",
+   "group": "бодит орчин",
+   "rejected": true,
+   "alarm": false,
+   "pred": "snow_leopard"
+  },
+  {
+   "file": "cat_04.jpg",
+   "animal": "cat",
+   "mn": "Муур",
+   "group": "бодит орчин",
+   "rejected": false,
+   "alarm": true,
+   "pred": "snow_leopard"
+  },
+  {
+   "file": "cat_05.jpeg",
+   "animal": "cat",
+   "mn": "Муур",
+   "group": "бодит орчин",
+   "rejected": false,
+   "alarm": false,
+   "pred": "dog"
+  },
+  {
+   "file": "chicken_06.jpeg",
+   "animal": "chicken",
+   "mn": "Тахиа",
+   "group": "бодит орчин",
+   "rejected": false,
+   "alarm": false,
+   "pred": "sheep"
+  },
+  {
+   "file": "chicken_07.jpeg",
+   "animal": "chicken",
+   "mn": "Тахиа",
+   "group": "бодит орчин",
+   "rejected": true,
+   "alarm": false,
+   "pred": "sheep"
+  },
+  {
+   "file": "chicken_08.jpeg",
+   "animal": "chicken",
+   "mn": "Тахиа",
+   "group": "бодит орчин",
+   "rejected": false,
+   "alarm": false,
+   "pred": "horse"
+  },
+  {
+   "file": "chicken_09.jpeg",
+   "animal": "chicken",
+   "mn": "Тахиа",
+   "group": "бодит орчин",
+   "rejected": false,
+   "alarm": false,
+   "pred": "horse"
+  },
+  {
+   "file": "bird_10.jpg",
+   "animal": "bird",
+   "mn": "Шувуу",
+   "group": "бодит орчин",
+   "rejected": false,
+   "alarm": false,
+   "pred": "horse"
+  },
+  {
+   "file": "bird_11.jpg",
+   "animal": "bird",
+   "mn": "Шувуу",
+   "group": "бодит орчин",
+   "rejected": true,
+   "alarm": false,
+   "pred": "horse"
+  },
+  {
+   "file": "bird_12.jpg",
+   "animal": "bird",
+   "mn": "Шувуу",
+   "group": "бодит орчин",
+   "rejected": true,
+   "alarm": false,
+   "pred": "horse"
+  },
+  {
+   "file": "squirrel_13.jpeg",
+   "animal": "squirrel",
+   "mn": "Хэрэм",
+   "group": "бодит орчин",
+   "rejected": false,
+   "alarm": true,
+   "pred": "wolf"
+  },
+  {
+   "file": "squirrel_14.jpeg",
+   "animal": "squirrel",
+   "mn": "Хэрэм",
+   "group": "бодит орчин",
+   "rejected": true,
+   "alarm": true,
+   "pred": "wolf"
+  },
+  {
+   "file": "squirrel_15.jpeg",
+   "animal": "squirrel",
+   "mn": "Хэрэм",
+   "group": "бодит орчин",
+   "rejected": true,
+   "alarm": true,
+   "pred": "bear"
+  },
+  {
+   "file": "deer_16.jpg",
+   "animal": "deer",
+   "mn": "Буга",
+   "group": "бодит орчин",
+   "rejected": false,
+   "alarm": false,
+   "pred": "sheep"
+  },
+  {
+   "file": "deer_17.jpg",
+   "animal": "deer",
+   "mn": "Буга",
+   "group": "бодит орчин",
+   "rejected": true,
+   "alarm": true,
+   "pred": "wolf"
+  },
+  {
+   "file": "deer_18.jpg",
+   "animal": "deer",
+   "mn": "Буга",
+   "group": "бодит орчин",
+   "rejected": true,
+   "alarm": false,
+   "pred": "other"
+  },
+  {
+   "file": "deer_19.jpg",
+   "animal": "deer",
+   "mn": "Буга",
+   "group": "бодит орчин",
+   "rejected": false,
+   "alarm": false,
+   "pred": "horse"
+  },
+  {
+   "file": "deer_20.jpg",
+   "animal": "deer",
+   "mn": "Буга",
+   "group": "бодит орчин",
+   "rejected": false,
+   "alarm": false,
+   "pred": "horse"
+  },
+  {
+   "file": "caracal_21.jpg",
+   "animal": "caracal",
+   "mn": "Каракал (шилүүс төст)",
+   "group": "хэцүү",
+   "rejected": false,
+   "alarm": true,
+   "pred": "wolf"
+  },
+  {
+   "file": "caracal_22.jpg",
+   "animal": "caracal",
+   "mn": "Каракал (шилүүс төст)",
+   "group": "хэцүү",
+   "rejected": true,
+   "alarm": false,
+   "pred": "wolf"
+  },
+  {
+   "file": "caracal_23.jpg",
+   "animal": "caracal",
+   "mn": "Каракал (шилүүс төст)",
+   "group": "хэцүү",
+   "rejected": true,
+   "alarm": false,
+   "pred": "wolf"
+  },
+  {
+   "file": "caracal_24.jpg",
+   "animal": "caracal",
+   "mn": "Каракал (шилүүс төст)",
+   "group": "хэцүү",
+   "rejected": false,
+   "alarm": true,
+   "pred": "wolf"
+  },
+  {
+   "file": "leopard_25.jpg",
+   "animal": "leopard",
+   "mn": "Ирвэс (Африк)",
+   "group": "хэцүү",
+   "rejected": false,
+   "alarm": true,
+   "pred": "snow_leopard"
+  },
+  {
+   "file": "leopard_26.jpg",
+   "animal": "leopard",
+   "mn": "Ирвэс (Африк)",
+   "group": "хэцүү",
+   "rejected": false,
+   "alarm": true,
+   "pred": "snow_leopard"
+  },
+  {
+   "file": "leopard_27.jpg",
+   "animal": "leopard",
+   "mn": "Ирвэс (Африк)",
+   "group": "хэцүү",
+   "rejected": false,
+   "alarm": true,
+   "pred": "snow_leopard"
+  },
+  {
+   "file": "cheetah_28.jpg",
+   "animal": "cheetah",
+   "mn": "Гепард",
+   "group": "хэцүү",
+   "rejected": false,
+   "alarm": true,
+   "pred": "snow_leopard"
+  },
+  {
+   "file": "cheetah_29.jpg",
+   "animal": "cheetah",
+   "mn": "Гепард",
+   "group": "хэцүү",
+   "rejected": false,
+   "alarm": true,
+   "pred": "snow_leopard"
+  },
+  {
+   "file": "puma_30.jpg",
+   "animal": "puma",
+   "mn": "Пума",
+   "group": "хэцүү",
+   "rejected": true,
+   "alarm": false,
+   "pred": "dog"
+  },
+  {
+   "file": "puma_31.jpg",
+   "animal": "puma",
+   "mn": "Пума",
+   "group": "хэцүү",
+   "rejected": false,
+   "alarm": false,
+   "pred": "sheep"
+  },
+  {
+   "file": "lion_32.jpg",
+   "animal": "lion",
+   "mn": "Арслан",
+   "group": "хэцүү",
+   "rejected": false,
+   "alarm": false,
+   "pred": "dog"
+  },
+  {
+   "file": "lion_33.jpg",
+   "animal": "lion",
+   "mn": "Арслан",
+   "group": "хэцүү",
+   "rejected": false,
+   "alarm": false,
+   "pred": "dog"
+  },
+  {
+   "file": "tiger_34.jpg",
+   "animal": "tiger",
+   "mn": "Бар",
+   "group": "хэцүү",
+   "rejected": false,
+   "alarm": true,
+   "pred": "snow_leopard"
+  },
+  {
+   "file": "tiger_35.jpg",
+   "animal": "tiger",
+   "mn": "Бар",
+   "group": "хэцүү",
+   "rejected": false,
+   "alarm": true,
+   "pred": "snow_leopard"
+  },
+  {
+   "file": "zebra_36.jpg",
+   "animal": "zebra",
+   "mn": "Тахь (зебра)",
+   "group": "хэцүү",
+   "rejected": true,
+   "alarm": false,
+   "pred": "horse"
+  },
+  {
+   "file": "zebra_37.jpeg",
+   "animal": "zebra",
+   "mn": "Тахь (зебра)",
+   "group": "хэцүү",
+   "rejected": false,
+   "alarm": false,
+   "pred": "camel"
+  },
+  {
+   "file": "zebra_38.jpg",
+   "animal": "zebra",
+   "mn": "Тахь (зебра)",
+   "group": "хэцүү",
+   "rejected": true,
+   "alarm": false,
+   "pred": "other"
+  },
+  {
+   "file": "panda_39.jpeg",
+   "animal": "panda",
+   "mn": "Панда",
+   "group": "хэцүү",
+   "rejected": false,
+   "alarm": true,
+   "pred": "bear"
+  },
+  {
+   "file": "panda_40.jpg",
+   "animal": "panda",
+   "mn": "Панда",
+   "group": "хэцүү",
+   "rejected": false,
+   "alarm": true,
+   "pred": "bear"
+  },
+  {
+   "file": "kangaroo_41.jpg",
+   "animal": "kangaroo",
+   "mn": "Имж",
+   "group": "хялбар",
+   "rejected": true,
+   "alarm": false,
+   "pred": "goat"
+  },
+  {
+   "file": "elephant_42.jpeg",
+   "animal": "elephant",
+   "mn": "Заан",
+   "group": "хялбар",
+   "rejected": true,
+   "alarm": false,
+   "pred": "cattle"
+  },
+  {
+   "file": "elephant_43.jpeg",
+   "animal": "elephant",
+   "mn": "Заан",
+   "group": "хялбар",
+   "rejected": false,
+   "alarm": false,
+   "pred": "horse"
+  },
+  {
+   "file": "giraffe_44.jpg",
+   "animal": "giraffe",
+   "mn": "Анааш",
+   "group": "хялбар",
+   "rejected": true,
+   "alarm": true,
+   "pred": "snow_leopard"
+  },
+  {
+   "file": "butterfly_45.jpeg",
+   "animal": "butterfly",
+   "mn": "Эрвээхэй",
+   "group": "хялбар",
+   "rejected": true,
+   "alarm": false,
+   "pred": "other"
+  }
+ ]
+}
