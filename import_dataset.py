@@ -135,6 +135,7 @@ def copy_class(cls, by_source, rng, writer, seen):
     out_dir = os.path.join(DATASET_DIR, cls)
     os.makedirs(out_dir, exist_ok=True)
     n_have = len(list_files(out_dir))
+    have = {hashlib.md5(open(os.path.join(out_dir, f), "rb").read()).hexdigest() for f in list_files(out_dir)}
     saved, skipped = 0, 0
 
     for source, path in balanced_order(by_source, rng):
@@ -154,7 +155,11 @@ def copy_class(cls, by_source, rng, writer, seen):
         if s < 1:
             img = cv2.resize(img, (int(img.shape[1] * s), int(img.shape[0] * s)))
         name = f"{source}_{n_have + saved:04d}.jpg"
-        cv2.imencode(".jpg", img)[1].tofile(os.path.join(out_dir, name))
+        buf = cv2.imencode(".jpg", img)[1]
+        if hashlib.md5(buf.tobytes()).hexdigest() in have:   # dataset-д яг ижил зураг аль хэдийн байна
+            skipped += 1
+            continue
+        buf.tofile(os.path.join(out_dir, name))
         writer.writerow([f"{cls}/{name}", cls, source, path, h])
         saved += 1
     return saved, skipped

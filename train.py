@@ -12,6 +12,8 @@ train.py — Logistic Regression сургах, үнэлэх, аюулын бос
 
 Шударга үнэлгээ:
     * test (20%) хэсгийг зөвхөн эцсийн үнэлгээнд ашиглана.
+    * Бараг ижил зураг (embedding cos ≥ GROUP_COS: дараалсан кадр, хуулбар) нэг БҮЛЭГ болно;
+      нэг бүлэг бүхэлдээ train ЭСВЭЛ test-д орно (StratifiedGroupKFold) — хуулбар test-ийг "хялбар" болгохгүй.
     * C ба босго T-г train дотор cross-validation (out-of-fold) магадлалаар сонгоно.
     * Тольдсон (flip) зураг зөвхөн сургалтад нэмэгдэнэ (хуулбар нь шалгалтад орохгүй).
 
@@ -32,7 +34,9 @@ matplotlib.use("Agg")                     # цонх нээхгүй, зөвхө�
 import matplotlib.pyplot as plt
 from sklearn.linear_model import LogisticRegression
 from sklearn.neighbors import KNeighborsClassifier
-from sklearn.model_selection import train_test_split, StratifiedKFold
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import connected_components
+from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.metrics import (accuracy_score, confusion_matrix, log_loss,
                              precision_recall_fscore_support)
 from common import (CLASS_NAMES, DANGER, MN_NAME, FEATURES_FILE, MODEL_FILE, ROI_FRAC,
@@ -50,9 +54,22 @@ MAX_FOLDS = 5
 WEB_DIR = "model"                         # вэб хуудсанд зориулсан загвар (GitHub-д оруулна)
 SIM_PCT = 2                               # төстэй байдлын босго = анги бүрийн 2-р перцентиль
 SIM_PCTS = [1, 2, 5, 10]                  # харьцуулж хэвлэх перцентилиуд (их = илүү хатуу)
+GROUP_COS = 0.97                          # cos ≥ үүнээс бол бараг ижил зураг -> нэг бүлэг
 
 
 # --------------------------- Туслах функцууд --------------------------------
+def make_groups(X, thr=GROUP_COS):
+    """Бараг ижил зургуудыг нэг бүлэг болгоно: i, j холбоотой  <=>  x_i · x_j ≥ thr.
+    Холбоотой хэсэг (connected components) бүр = нэг бүлэг (A~B, B~C бол A, B, C нэг бүлэг)."""
+    _, g = connected_components(csr_matrix(X @ X.T >= thr), directed=False)
+    return g
+
+
+def group_folds(X, y, groups, n_folds):
+    """Анги тэнцүү (stratified), бүлэг хуваагдахгүй (group) fold-ууд."""
+    return StratifiedGroupKFold(n_splits=n_folds, shuffle=True, random_state=SEED).split(X, y, groups)
+
+
 def make_lr(C):
     return LogisticRegression(C=C, max_iter=3000, class_weight="balanced")
 
@@ -76,11 +93,10 @@ def rates(is_danger, score, t):
     return float(recall), float(fa)
 
 
-def oof_proba(make_model, X, Xf, y, classes, n_folds):
-    """Out-of-fold магадлал: зураг бүрийг өөрийг нь хараагүй загвараар таамаглана."""
+def oof_proba(make_model, X, Xf, y, classes, n_folds, groups):
+    """Out-of-fold магадлал: зураг бүрийг өөрийг нь (ба бүлгийг нь) хараагүй загвараар таамаглана."""
     P = np.zeros((len(y), len(classes)))
-    skf = StratifiedKFold(n_splits=n_folds, shuffle=True, random_state=SEED)
-    for tr, va in skf.split(X, y):
+    for tr, va in group_folds(X, y, groups, n_folds):
         m = fit(make_model(), X[tr], Xf[tr], y[tr])
         cols = [classes.index(c) for c in m.classes_]
         P[np.ix_(va, cols)] = m.predict_proba(X[va])
@@ -101,14 +117,13 @@ def class_centroids(X, y, classes):
     return C / np.linalg.norm(C, axis=1, keepdims=True)
 
 
-def oof_similarity(X, y, classes, n_folds):
+def oof_similarity(X, y, classes, n_folds, groups):
     """
     Зураг бүрийн s = c_k · x (k = жинхэнэ анги), c_k-г тэр зургийг ОРУУЛААГҮЙ fold-уудаар бодно.
     (Өөрийг нь оруулсан төвтэй харьцуулбал s хэт өндөр гарч, босго хэт хатуу болдог.)
     """
     s = np.zeros(len(y))
-    skf = StratifiedKFold(n_splits=n_folds, shuffle=True, random_state=SEED)
-    for tr, va in skf.split(X, y):
+    for tr, va in group_folds(X, y, groups, n_folds):
         C = class_centroids(X[tr], y[tr], classes)
         k = np.array([classes.index(c) for c in y[va]])
         s[va] = np.sum(X[va] * C[k], axis=1)
@@ -205,9 +220,12 @@ def main():
     if not DANGER & set(classes):
         print("!! Аюултай анги алга — recall тооцоолох боломжгүй.")
 
-    # 1) Train / test хуваалт (индексээр, ингэснээр flip хуулбар зөв хуваагдана)
-    idx = np.arange(len(y))
-    tr, te = train_test_split(idx, test_size=TEST_SIZE, stratify=y, random_state=SEED)
+    # 1) Бүлэглэх, train / test хуваалт (индексээр, ингэснээр flip хуулбар зөв хуваагдана)
+    groups = make_groups(X)
+    sizes = np.bincount(groups)
+    print(f"\nБүлэг (cos ≥ {GROUP_COS}): {len(sizes)} бүлэг, {np.sum(sizes > 1)} нь 2+ зурагтай "
+          f"({np.sum(sizes[sizes > 1])} зураг), хамгийн том бүлэг {sizes.max()} зураг")
+    tr, te = next(group_folds(X, y, groups, round(1 / TEST_SIZE)))   # 1 fold = test (~20%)
     n_folds = min(MAX_FOLDS, min(Counter(y[tr]).values()))
     print(f"\nTrain = {len(tr)}, Test = {len(te)}, CV fold = {n_folds}")
 
@@ -216,7 +234,7 @@ def main():
     best = None
     order = np.argsort(classes)           # log_loss ангиудыг цагаан толгойгоор хүлээнэ
     for C in C_GRID:
-        P = oof_proba(lambda: make_lr(C), X[tr], Xf[tr], y[tr], classes, n_folds)
+        P = oof_proba(lambda: make_lr(C), X[tr], Xf[tr], y[tr], classes, n_folds, groups[tr])
         acc = accuracy_score(y[tr], np.array(classes)[P.argmax(1)])
         ll = log_loss(y[tr], P[:, order], labels=np.array(classes)[order])
         print(f"  C = {C:<6} accuracy = {acc:.3f}   log-loss = {ll:.3f}")
@@ -282,7 +300,7 @@ def main():
     print(f"{'перцентиль':<12}{'test амьтныг таньсан':>22}"
           + (f"{'unknown_test татгалзсан':>26}" if Xu is not None else ""))
     C_all = class_centroids(X[tr], y[tr], cls_order)
-    s_oof = oof_similarity(X[tr], y[tr], cls_order, n_folds)
+    s_oof = oof_similarity(X[tr], y[tr], cls_order, n_folds, groups[tr])
     for pct in SIM_PCTS:
         C_, thr_ = centroids_and_thr(C_all, s_oof, y[tr], cls_order, pct)
         ok_te = known_mask(X[te], proba, C_, thr_) & (pred != OTHER)
@@ -301,7 +319,7 @@ def main():
     # 5) Харьцуулалт: binary LR ба kNN (ижил embedding, ижил хуваалт)
     yb_tr = np.isin(y[tr], list(DANGER)).astype(int).astype(str)
     clf_b = fit(make_lr(C), X[tr], Xf[tr], yb_tr)
-    pb_cv = oof_proba(lambda: make_lr(C), X[tr], Xf[tr], yb_tr, ["0", "1"], n_folds)[:, 1]
+    pb_cv = oof_proba(lambda: make_lr(C), X[tr], Xf[tr], yb_tr, ["0", "1"], n_folds, groups[tr])[:, 1]
     Tb, _ = choose_threshold([(t, *rates(dang_tr, pb_cv, t)) for t in THRESHOLDS])
     pb = clf_b.predict_proba(X[te])[:, list(clf_b.classes_).index("1")]
     rb, fb = rates(dang_te, pb, Tb)
