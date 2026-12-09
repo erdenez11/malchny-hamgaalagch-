@@ -2,6 +2,19 @@
 
 Шинэ өөрчлөлт хамгийн дээр бичигдэнэ.
 
+## 2026-12-09 — 10. "Тодорхойгүй" анги, unknown_test
+- **fetch_other.py (шинэ):** Open Images V7 (validation)-оос 10 ангийн (Person, Chair, Table, Door, Mobile phone,
+  Book, Mug, Backpack, Bed, Window) хамгийн том объектыг тайрч `dataset/other/`-д 190 зураг (анги бүр 19).
+  Амьтантай зургийг алгассан (нийт 18 зураг). `sources.csv`-д эх сурвалж, md5 нэмэгдсэн.
+  `fetch_openimages.py`-ийн `crop_box`, `detections_field`-ийг дахин ашигласан. fiftyone дахин суулгаагүй,
+  opencv хөндөгдөөгүй (5.1.0, GUI = WIN32UI хэвээр).
+- **unknown_test/:** `unknown_candidates.csv`-ийн 46 зургийг `downloads/`-ээс ХУУЛСАН (эх нь хэвээр).
+  `unknown_test/unknown_list.csv` — нэр, амьтан, бүлэг, эх зам. Зургууд git-д орохгүй (`.gitignore`).
+- `extract.py` → `train.py`: 1898 зураг, acc 0.904, аюултай recall 0.970, чонын recall 0.92, FA 0.021, T = 0.5.
+- unknown_test: татгалзсан 37%, худал дохио 41% (бүлгээр results_log.md-д).
+- **Графикууд:** `make_figures.py` other ангийг confusion matrix, dataset графикт нэмсэн; learning curve шинэчлэгдсэн.
+  compare_test / compare_cv нь өмнөх цэвэрлэгээний харьцуулалт тул хэвээр.
+
 ## 2026-12-09 — 9. learning_curve.py
 - **Юу:** шинэ `learning_curve.py` → `presentation/learning_curve.png`. Train-ийн 25/50/75/100%-ийг бүлгээр
   (анги бүрээс тэнцүү хувь) авч, group split-ийн ижил test дээр 3 seed (42, 1, 2) хэмжинэ. C = 100, T = 0.45 (model.pkl).

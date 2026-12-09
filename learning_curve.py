@@ -29,7 +29,7 @@ from train import make_groups, make_lr, fit, TEST_SIZE
 FRACTIONS = [0.25, 0.5, 0.75, 1.0]
 SEEDS = [42, 1, 2]
 OUT_FILE = os.path.join("presentation", "learning_curve.png")
-SERIES = [("acc", "Accuracy (9 анги)", "#257de0"),        # ангилал: ялгаатай 3 өнгө
+SERIES = [("acc", "Accuracy (бүх анги)", "#257de0"),        # ангилал: ялгаатай 3 өнгө
           ("danger", "Аюултай recall", "#f47230"),
           ("wolf", "Чонын recall", "#00b894")]
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"

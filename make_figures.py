@@ -18,7 +18,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from sklearn.metrics import confusion_matrix
-from common import FEATURES_FILE, MODEL_FILE, CLASS_NAMES, MN_NAME, DANGER
+from common import FEATURES_FILE, MODEL_FILE, CLASS_NAMES, MN_NAME, DANGER, OTHER
 from train import make_groups, group_folds, TEST_SIZE
 
 OUT_DIR = "presentation"
@@ -45,7 +45,9 @@ CV_BEFORE = [0.890, 0.927, 0.968, 0.956]     # энгийн 5-fold, 3 seed ду�
 CV_AFTER = [0.889, 0.929, 0.952, 0.939]      # group 5-fold, 3 seed дундаж
 DS_BEFORE = {"horse": 201, "cattle": 200, "sheep": 200, "goat": 200, "camel": 200, "dog": 200,
              "wolf": 200, "bear": 200, "snow_leopard": 200}
-DS_AFTER = {**DS_BEFORE, "wolf": 183, "bear": 124}
+DS_BEFORE[OTHER] = 0                         # "Тодорхойгүй" анги өмнө байгаагүй
+DS_AFTER = {**DS_BEFORE, "wolf": 183, "bear": 124, OTHER: 190}
+DS_CLASSES = CLASS_NAMES + [OTHER]
 
 
 def mn(c):
@@ -72,20 +74,21 @@ def fig_confusion():
     pack = joblib.load(MODEL_FILE)
     tr, te = next(group_folds(X, y, make_groups(X), round(1 / TEST_SIZE)))   # train.py-тэй ижил test
     pred = pack["clf"].predict(X[te])
-    cm = confusion_matrix(y[te], pred, labels=CLASS_NAMES)
+    labels_en = CLASS_NAMES + ([OTHER] if OTHER in set(y) else [])
+    cm = confusion_matrix(y[te], pred, labels=labels_en)
     acc = np.trace(cm) / cm.sum()
     rate = cm / cm.sum(axis=1, keepdims=True)              # мөр бүр = жинхэнэ ангийн хувь
 
     fig, ax = plt.subplots(figsize=SIZE)
     fig.subplots_adjust(left=0.2, right=0.97, top=0.86, bottom=0.17)
     ax.imshow(rate, cmap="Blues", vmin=0, vmax=1, aspect="auto")
-    for i in range(len(CLASS_NAMES)):
-        for j in range(len(CLASS_NAMES)):
+    for i in range(len(labels_en)):
+        for j in range(len(labels_en)):
             if cm[i, j]:
                 ax.text(j, i, cm[i, j], ha="center", va="center", fontsize=22,
                         color="white" if rate[i, j] > 0.5 else TEXT,
                         fontweight="bold" if i == j else "normal")
-    labels = [mn(c) for c in CLASS_NAMES]
+    labels = [mn(c) for c in labels_en]
     ax.set_xticks(range(len(labels)), labels, rotation=30, ha="right")
     ax.set_yticks(range(len(labels)), labels)
     for t in ax.get_xticklabels() + ax.get_yticklabels():   # аюултай анги = улаан
@@ -129,19 +132,19 @@ def fig_compare(metrics, before, after, lab_b, lab_a, title, subtitle, name):
 def fig_dataset():
     fig, ax = plt.subplots(figsize=SIZE)
     fig.subplots_adjust(left=0.06, right=0.98, top=0.78, bottom=0.17)
-    x, w = np.arange(len(CLASS_NAMES)), 0.38
-    b = [DS_BEFORE[c] for c in CLASS_NAMES]
-    a = [DS_AFTER[c] for c in CLASS_NAMES]
+    x, w = np.arange(len(DS_CLASSES)), 0.38
+    b = [DS_BEFORE[c] for c in DS_CLASSES]
+    a = [DS_AFTER[c] for c in DS_CLASSES]
     ax.bar(x - w / 2 - 0.01, b, w, color=BEFORE, label=f"Өмнө ({sum(b)} зураг)", zorder=2)
     ax.bar(x + w / 2 + 0.01, a, w, color=AFTER, label=f"Дараа ({sum(a)} зураг)", zorder=2)
-    for i, c in enumerate(CLASS_NAMES):
+    for i, c in enumerate(DS_CLASSES):
         if DS_BEFORE[c] != DS_AFTER[c]:                     # өөрчлөгдсөн ангид л тоо бичнэ
             ax.text(i + w / 2, DS_AFTER[c] + 4, DS_AFTER[c], ha="center", va="bottom",
                     fontsize=24, fontweight="bold")
             ax.text(i - w / 2, DS_BEFORE[c] + 4, DS_BEFORE[c], ha="center", va="bottom",
                     fontsize=20, color=TEXT2)
-    ax.set_xticks(x, [mn(c) for c in CLASS_NAMES])
-    for t, c in zip(ax.get_xticklabels(), CLASS_NAMES):
+    ax.set_xticks(x, [mn(c) for c in DS_CLASSES], fontsize=19)
+    for t, c in zip(ax.get_xticklabels(), DS_CLASSES):
         if c in DANGER:
             t.set_color(DANGER_RED)
             t.set_fontweight("bold")
@@ -151,8 +154,8 @@ def fig_dataset():
     clean_axes(ax)
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=False)
     fig.suptitle("Dataset цэвэрлэгээ: анги бүрийн зураг", fontsize=34, fontweight="bold", x=0.02, ha="left")
-    fig.text(0.02, 0.875, "Чоно: буруу/давхардсан 17 зураг хассан · Баавгай: 76 яг ижил хуулбар хассан"
-             " · улаан = аюултай анги", fontsize=22, color=TEXT2)
+    fig.text(0.02, 0.875, "Чоно −17 буруу/давхардсан · Баавгай −76 хуулбар · "
+             "Тодорхойгүй +190 (Open Images) · улаан = аюултай", fontsize=20, color=TEXT2)
     save(fig, "dataset_before_after.png")
 
 

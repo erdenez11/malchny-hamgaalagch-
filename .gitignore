@@ -15,3 +15,6 @@ venv/
 # audit.py-ийн гаралт (дахин үүсгэж болно)
 audit_*.csv
 audit_*.html
+# сургалтад ороогүй шалгалтын зураг (жагсаалт нь git-д орно)
+unknown_test/*
+!unknown_test/unknown_list.csv
