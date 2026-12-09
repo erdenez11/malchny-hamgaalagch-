@@ -14,3 +14,4 @@ venv/
 # model/ (lr.json, backbone.onnx), confusion_matrix.png-г ОРУУЛНА — вэб хуудсанд хэрэгтэй
 # audit.py-ийн гаралт (дахин үүсгэж болно)
 audit_*.csv
+audit_*.html
