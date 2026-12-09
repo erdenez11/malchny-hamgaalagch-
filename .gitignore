@@ -1,0 +1,14 @@
+# GitHub-д оруулахгүй
+dataset/
+dataset_extra/
+downloads/
+alerts/
+calib_images/
+*.npz
+*.pkl
+~$*.xlsx
+__pycache__/
+.idea/
+venv/
+.venv/
+# model/ (lr.json, backbone.onnx), confusion_matrix.png-г ОРУУЛНА — вэб хуудсанд хэрэгтэй
