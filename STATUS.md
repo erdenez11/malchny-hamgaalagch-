@@ -61,7 +61,7 @@ Test-д чоно 36–37 л байдаг тул нэг test-ийн тоо ±5 п
 | `unknown_test_before.png` | Танихгүй амьтан, other 190 загвар (46 зураг) | `python unknown_eval.py before` |
 | `unknown_test_after.png` | Танихгүй амьтан өмнө ↔ дараа (ижил 36 зураг) | `python unknown_eval.py after` |
 | `detector_far.png` | Ойр / хол 35% / хол 20% (симуляц): шар хүрээ ↔ FasterRCNN, чонын ба аюултай recall | `python det_eval.py` → `python det_eval.py plot` |
-| `Malchny_hamgaalagch.pptx` (+ `qr_web.png`) | Танилцуулга, 18 слайд, 16:9, тэмдэглэлтэй | `python make_pptx.py` |
+| `Malchny_hamgaalagch.pptx` (+ `qr_web.png`) | Танилцуулга, 20 слайд, 16:9, тэмдэглэлтэй | `python make_pptx.py` |
 
 `compare_test.png`, `compare_cv.png` нь other ангигүй үеийн (9 анги) цэвэрлэгээний харьцуулалт.
 
@@ -72,7 +72,7 @@ Test-д чоно 36–37 л байдаг тул нэг test-ийн тоо ±5 п
 1. **Вэб дизайн:** `index.html`-ийн тоог шинэчлэх (89.3% → 89.2%, 90.7% → 95.6%, чонын recall 93.1% нэмэх);
    `model/lr.json` 10 анги (other) зөв ачаалагдаж байгааг хөтөч дээр шалгах.
 2. ~~GitHub push~~ — хийгдсэн (2026-12-10). GitHub Pages ачаалагдаж байгааг шалгах.
-3. ~~**PPT**~~ — хийгдсэн (12/10): `presentation/Malchny_hamgaalagch.pptx`, 18 слайд, илтгэгчийн тэмдэглэлтэй
+3. ~~**PPT**~~ — хийгдсэн (12/10): `presentation/Malchny_hamgaalagch.pptx`, 20 слайд (CHANGELOG 12), илтгэгчийн тэмдэглэлтэй
    (`python make_pptx.py`, CHANGELOG 10). **Үлдсэн (хэрэглэгч):** [Сургууль], [Нэр, код], [Багш], [Огноо],
    2-р слайдын [Тоо — эх сурвалж]; 4-р слайдын эх сурвалжийг шалгах (7-р жишээ = test зураг, 16-р = вэбийн дэлгэцийн зураг — CHANGELOG 11).
 4. Сонголттой: `TAILBAR_MN.md` (x, z = W·x + b, softmax p томьёо), README шинэчлэх; камераар `live.py` демо турших.
