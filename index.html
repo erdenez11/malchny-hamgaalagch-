@@ -102,8 +102,8 @@
   .hlab { display: flex; justify-content: space-between; color: var(--ink2); font-size: .78rem; margin-top: 6px; }
 
   /* ================= Камер ================= */
-  .cam { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start; }
-  .stage { aspect-ratio: 4 / 3; background: #26343D; border-radius: var(--r); position: relative; overflow: hidden; }
+  .cam { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(250px, 1fr); gap: 16px; align-items: start; }
+  .stage { aspect-ratio: 16 / 9; background: #26343D; border-radius: var(--r); position: relative; overflow: hidden; }
   .stage.ok { box-shadow: inset 0 0 0 3px var(--oyu); }
   .stage.alarm { box-shadow: inset 0 0 0 5px var(--shur); }
   .stage video, .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -112,6 +112,23 @@
   .ph .err { color: #FFB4A8; }
   .stage .live { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,.45); color: #fff; font-size: .8rem; padding: 4px 10px; border-radius: 99px; display: flex; gap: 7px; align-items: center; }
   .stage .live .dot { background: var(--shur); }
+  /* Детекторын хүрээ (canvas overlay), анивчих дохио, бүтэн дэлгэц */
+  #overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .stage.blink { animation: blink .7s ease-in-out infinite; }
+  @keyframes blink { 50% { box-shadow: inset 0 0 0 16px var(--shur); } }
+  @media (prefers-reduced-motion: reduce) { .stage.blink { animation: none; box-shadow: inset 0 0 0 10px var(--shur); } }
+  .fsbtn { position: absolute; top: 10px; right: 10px; z-index: 3; border: 0; border-radius: 8px; padding: 8px 12px; min-height: 40px;
+           background: rgba(0,0,0,.5); color: #fff; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+  .fsbtn:hover { background: rgba(0,0,0,.7); }
+  .hud { display: none; position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2; align-items: baseline; gap: 14px; flex-wrap: wrap;
+         padding: 10px 16px; border-radius: 10px; background: rgba(38,52,61,.85); color: #fff; pointer-events: none; }
+  .hud b { font-size: 1.8rem; font-weight: 800; }
+  .hud.ok { background: rgba(23,143,139,.9); }
+  .hud.bad { background: rgba(224,80,58,.92); }
+  .hud .hp { margin-left: auto; font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stage.fs-on { aspect-ratio: auto; width: 100vw; height: 100vh; border-radius: 0; background: #000; }
+  .stage.fs-on .hud { display: flex; }
+  .stage.fs-fake { position: fixed; inset: 0; z-index: 1000; height: 100dvh; }
   .ctrl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .status { margin: 10px 0 0; color: var(--ink2); font-size: .9rem; }
   .banner { border-radius: var(--r); padding: 18px 20px; background: #56636D; color: #fff; margin-bottom: 16px; }
@@ -268,19 +285,23 @@
 
     <!-- ================= Камер ================= -->
     <section class="page" id="page-camera" aria-labelledby="h-cam">
-      <div class="head"><div><h1 id="h-cam">Камер</h1><p>Амьтныг шар хүрээнд оруулна уу. Өөр хуудас руу шилжсэн ч камер ажилласаар байна.</p></div></div>
+      <div class="head"><div><h1 id="h-cam">Камер</h1><p>Детектор амьтдыг олж хүрээлнэ (амьтан олдохгүй бол кадрын төвийг ангилна). Өөр хуудас руу шилжсэн ч камер ажилласаар байна.</p></div></div>
       <div class="cam">
         <div>
           <div class="stage" id="stage">
             <video id="video" playsinline muted hidden></video>
             <img id="photo" alt="" hidden>
+            <canvas id="overlay" aria-hidden="true"></canvas>
             <div class="roi" id="roi"></div>
             <div class="live" id="live" hidden><span class="dot"></span>Шууд</div>
             <div class="ph" id="ph">Загвар ачаалж байна ...</div>
+            <button class="fsbtn" id="btnFs" type="button">Бүтэн дэлгэц</button>
+            <div class="hud" id="hud" role="status"><b id="hudT">—</b><span id="hudL"></span><span class="hp" id="hudP"></span></div>
           </div>
           <div class="ctrl">
             <button class="btn primary" id="btnCam" disabled>Камер асаах</button>
             <button class="btn" id="btnStop" disabled>Зогсоох</button>
+            <button class="btn" id="btnDet" aria-pressed="false" disabled>Детектор: ачаалж байна</button>
             <label class="btn">Зураг оруулах <input type="file" id="file" accept="image/*" hidden></label>
           </div>
           <p class="status" id="status"></p>
@@ -364,9 +385,9 @@
 
     <!-- ================= Хэрхэн ажилладаг ================= -->
     <section class="page" id="page-how" aria-labelledby="h-how">
-      <div class="head"><div><h1 id="h-how">Хэрхэн ажилладаг</h1><p>Бэлэн CNN зургийг 576 тоонд хувиргаж, бид зөвхөн сүүлийн шугаман давхаргыг сургадаг.</p></div></div>
+      <div class="head"><div><h1 id="h-how">Хэрхэн ажилладаг</h1><p>Детектор амьтныг олж, бэлэн CNN түүнийг 576 тоонд хувиргана; бид зөвхөн сүүлийн шугаман давхаргыг сургадаг.</p></div></div>
       <ol class="steps">
-        <li><b>Камер</b><span>Кадрын төв хэсэг (ROI)</span></li>
+        <li><b>Детектор</b><span>Амьтны хүрээ (COCO-SSD), олдохгүй бол кадрын төв</span></li>
         <li><b>CNN</b><span>MobileNetV3-Small, ImageNet жин, өөрчлөгдөхгүй</span></li>
         <li><b>x</b><span>576 тоо, ‖x‖ = 1</span></li>
         <li><b>z = W·x + b</b><span>W: 10 × 576, b: 10</span></li>
@@ -387,6 +408,13 @@
           <p style="margin:0 0 10px"><span class="tag bad">Аюултай</span> Чоно, баавгай, ирвэс</p>
           <p style="margin:0 0 10px"><span class="tag unk">Тодорхойгүй</span> Хүн, эд зүйл, муур, тахиа. Бүртгэлд орохгүй.</p>
           <p class="muted small" style="margin:0">Бүртгэлд орох нөхцөл: ижил анги дараалан 3 удаа гарсан, мөн тэр амьтан 3 секундээс удаан алга болж байж дахин бүртгэгдэнэ (live.py-тэй ижил).</p>
+        </div>
+        <div class="card">
+          <h2>Детектор: вэб ба Python</h2>
+          <p style="margin:0 0 10px">Детектор зөвхөн амьтан <b>хаана</b> байгааг олно. Тэр хүрээг 30% томоор дөрвөлжин тайрч, манай CNN → LR <b>ямар</b> амьтан болохыг шийднэ. COCO-д чоно, ирвэс, тэмээ, ямаа байхгүй тул детекторын ангийг (dog, cat …) ашиглахгүй.</p>
+          <p style="margin:0 0 10px"><b>Вэб (энэ хуудас):</b> TensorFlow.js COCO-SSD (lite_mobilenet_v2) — хөнгөн, утсан дээр ч хөтөчид ажиллана. Хүн, сандал зэрэг амьтан биш зүйлийг саарал хүрээгээр нэрлэнэ, бүртгэхгүй. Вэб дээрх нарийвчлалыг хараахан хэмжээгүй.</p>
+          <p style="margin:0 0 10px"><b>Python (live_det.py):</b> FasterRCNN MobileNetV3-320 (torchvision) — илүү хүнд, ноутбукийн CPU дээр ≈ 10 FPS. Ижил test-ийн симуляцад (амьтан кадрын өндрийн 35%) чонын recall 33% → 86%.</p>
+          <p class="muted small" style="margin:0">Амьтан олдохгүй үед кадрын төвийг харагдахгүйгээр ангилна; аюултай гарвал камерын хүрээ шүр өнгөөр анивчина (махчныг алдахгүйн тулд). «Детектор: унтраалттай» үед хуучин шар хүрээгээр ажиллана.</p>
         </div>
       </div>
     </section>
@@ -431,6 +459,9 @@
 
 <!-- onnxruntime-web: CNN-ийг браузерт ажиллуулах сан -->
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+<!-- TensorFlow.js + COCO-SSD: амьтан (ба бусад зүйл) ХААНА байгааг олох детектор -->
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
 <script>
 "use strict";
 // ======================= ТОХИРГОО (live.py-тай ижил) =======================
@@ -450,6 +481,25 @@ const SHEET_VIEW_URL = "";  // Google Sheet-ийн холбоос (Share -> Anyo
 const LOG_KEY = "malchny_log_v1";   // localStorage-ийн түлхүүр
 const LOG_MAX = 5000;               // хамгийн ихдээ хэдэн мөр хадгалах (хуучин нь хасагдана)
 const ORDER = ["horse", "cattle", "sheep", "goat", "camel", "dog", "wolf", "bear", "snow_leopard"];  // Тооллын дараалал
+// ---- Детектор (COCO-SSD; live_det.py-тэй ижил санаа: детектор = ХААНА, манай CNN → LR = ЮУ) ----
+const DET_SCORE = 0.3;     // COCO-SSD итгэл үүнээс бага хүрээг хаяна (live_det.py DET_SCORE)
+const MAX_ANIMALS = 3;     // нэг кадрт ангилах амьтны хүрээ (хүрээ бүрт CNN 2 удаа ажиллана)
+const BOX_MARGIN = 1.3;    // хүрээнээс 30% том дөрвөлжин тайрна (live_det.py BOX_MARGIN)
+const COCO_ANIMALS = new Set(["bird", "cat", "dog", "horse", "sheep", "cow", "elephant", "bear", "zebra", "giraffe"]);
+const COCO_MN = { person: "Хүн", bicycle: "Унадаг дугуй", car: "Машин", motorcycle: "Мотоцикл", airplane: "Онгоц",
+  bus: "Автобус", train: "Галт тэрэг", truck: "Ачааны машин", boat: "Завь", "traffic light": "Гэрлэн дохио",
+  "fire hydrant": "Галын цорго", "stop sign": "Зогс тэмдэг", "parking meter": "Зогсоолын тоолуур", bench: "Вандан сандал",
+  backpack: "Үүргэвч", umbrella: "Шүхэр", handbag: "Гар цүнх", tie: "Зангиа", suitcase: "Чемодан", frisbee: "Фрисби",
+  skis: "Цана", snowboard: "Сноуборд", "sports ball": "Бөмбөг", kite: "Цаасан шувуу", "baseball bat": "Бейсболын цохиур",
+  "baseball glove": "Бейсболын бээлий", skateboard: "Скейтборд", surfboard: "Серфийн самбар", "tennis racket": "Теннисний цохиур",
+  bottle: "Шил", "wine glass": "Хундага", cup: "Аяга", fork: "Сэрээ", knife: "Хутга", spoon: "Халбага", bowl: "Таваг",
+  banana: "Гадил", apple: "Алим", sandwich: "Сэндвич", orange: "Жүрж", broccoli: "Брокколи", carrot: "Лууван",
+  "hot dog": "Хотдог", pizza: "Пицца", donut: "Пончик", cake: "Бялуу", chair: "Сандал", couch: "Буйдан",
+  "potted plant": "Ургамал", bed: "Ор", "dining table": "Ширээ", toilet: "Жорлон", tv: "Зурагт", laptop: "Зөөврийн компьютер",
+  mouse: "Хулгана (компьютер)", remote: "Удирдлага", keyboard: "Гар (компьютер)", "cell phone": "Утас",
+  microwave: "Богино долгионы зуух", oven: "Зуух", toaster: "Талх шарагч", sink: "Угаалтуур", refrigerator: "Хөргөгч",
+  book: "Ном", clock: "Цаг", vase: "Ваар", scissors: "Хайч", "teddy bear": "Тоглоомон баавгай", "hair drier": "Үс хатаагч",
+  toothbrush: "Шүдний сойз" };
 // ===========================================================================
 
 const $ = (id) => document.getElementById(id);
@@ -570,17 +620,103 @@ function beep() {
   o.start(); o.stop(audio.currentTime + 0.2);
 }
 
+// ---- Детектор: хүрээ -> дөрвөлжин тайралт -> манай CNN → LR ----
+let coco = null, useDet = true, boxes = [], lastSrc = "";
+const CROP = 256;                                   // тайралтыг 256×256 болгоно -> predict(…, 1.0) нь
+const crop = document.createElement("canvas");      // CenterCrop 224 хийнэ = Python: Resize 256 + CenterCrop 224
+crop.width = crop.height = CROP;
+const cctx = crop.getContext("2d", { willReadFrequently: true });
+const detOn = () => useDet && !!coco;
+
+/** Хүрээ [x, y, w, h] (видеоны пиксел) -> төвөөр BOX_MARGIN дахин том дөрвөлжин -> crop canvas (live_det.square_crop) */
+function squareCrop(v, [x, y, w, h]) {
+  const W = v.videoWidth, H = v.videoHeight;
+  const s = Math.min(Math.max(w, h) * BOX_MARGIN, W, H);
+  const sx = Math.min(Math.max(x + w / 2 - s / 2, 0), W - s), sy = Math.min(Math.max(y + h / 2 - s / 2, 0), H - s);
+  cctx.drawImage(v, sx, sy, s, s, 0, 0, CROP, CROP);
+  return crop;
+}
+
+/** Нэг кадрын детектор: амьтан бүрийг ангилна, бусад зүйлийг (хүн, сандал …) зөвхөн нэрлэнэ */
+async function detectBoxes(v) {
+  const dets = await coco.detect(v, 20, DET_SCORE);
+  const out = dets.filter(d => !COCO_ANIMALS.has(d.class))
+    .map(d => ({ bbox: d.bbox, animal: false, text: COCO_MN[d.class] || d.class }));   // LR-д өгөхгүй, бүртгэхгүй
+  for (const d of dets.filter(d => COCO_ANIMALS.has(d.class)).slice(0, MAX_ANIMALS)) {
+    const r = await predict(squareCrop(v, d.bbox), CROP, CROP, 1.0);
+    const { name, k } = decideLabel(r.p, r.x);
+    out.push({ bbox: d.bbox, animal: true, name, k, p: r.p, x: r.x, pd: dangerProb(r.p) });
+  }
+  return out;
+}
+
+/** Хүрээний өнгө: шүр = аюултай (P(аюул) ≥ T эсвэл махчин), оюу = аюулгүй амьтан, саарал = Тодорхойгүй / амьтан биш */
+function boxColor(b) {
+  if (!b.animal || b.name === "unknown") return b.animal && b.pd >= T ? "#E0503A" : "#8A99A3";
+  return b.pd >= T || LR.danger[b.k] ? "#E0503A" : "#178F8B";
+}
+function boxText(b) {
+  if (!b.animal) return b.text;
+  const pdTxt = `P(аюул) ${(100 * b.pd).toFixed(0)}%`;
+  return b.name === "unknown" ? `Тодорхойгүй · ${pdTxt}` : `${LR.mn[b.k]} ${(100 * b.p[b.k]).toFixed(0)}% · ${pdTxt}`;
+}
+
+/** Хүрээг видеотой тааруулж зурна: object-fit: contain -> s = min(W/vw, H/vh), төвд байрлана */
+function drawOverlay() {
+  const cv = $("overlay"), st = $("stage"), v = $("video"), dpr = window.devicePixelRatio || 1;
+  const W = st.clientWidth, H = st.clientHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const g = cv.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  if (!stream || !v.videoWidth || !detOn()) return;
+  const s = Math.min(W / v.videoWidth, H / v.videoHeight);
+  const ox = (W - v.videoWidth * s) / 2, oy = (H - v.videoHeight * s) / 2;
+  const fs = W > 900 ? 18 : 14;
+  g.font = `600 ${fs}px Onest, system-ui, sans-serif`; g.textBaseline = "top"; g.lineWidth = 3;
+  for (const b of [...boxes].sort((a, c) => a.animal - c.animal)) {            // амьтныг хамгийн дээр
+    const [x, y, w, h] = b.bbox, X = ox + x * s, Y = oy + y * s, c = boxColor(b), t = boxText(b);
+    g.strokeStyle = c; g.strokeRect(X, Y, w * s, h * s);
+    const tw = g.measureText(t).width + 12, ty = Y - fs - 8 >= 0 ? Y - fs - 8 : Y;
+    g.fillStyle = c; g.fillRect(X - 1.5, ty, tw, fs + 8);
+    g.fillStyle = "#fff"; g.fillText(t, X + 5, ty + 4);
+  }
+}
+
+/** Бүтэн дэлгэцийн мэдээлэл (ДОХИО, анги, P(аюул)) — тооцоо show()-д, энд зөвхөн харуулна */
+function updateHud(name, k, pd) {
+  const unknown = name === "unknown";
+  $("hud").className = "hud " + (alarm ? "bad" : unknown ? "" : "ok");
+  $("hudT").textContent = alarm ? "ДОХИО" : unknown ? "Тодорхойгүй" : "Аюулгүй";
+  $("hudL").textContent = unknown ? "" : LR.mn[k];
+  $("hudP").textContent = `P(аюул) ${(100 * pd).toFixed(0)}%`;
+}
+
 // ---- Камерын давталт ----
 async function tick() {
   const v = $("video");
   if (busy || !v.videoWidth) return;
   busy = true;
   try {
-    hist.push(await predict(v, v.videoWidth, v.videoHeight, LR.roi_frac));
+    // 1) Детектор асаалттай бол: хамгийн аюултай амьтны хүрээ = шийдвэрийн эх үүсвэр
+    boxes = detOn() ? await detectBoxes(v) : [];
+    const animals = boxes.filter(b => b.animal);
+    let src = "center", cur;
+    if (animals.length) {
+      cur = animals.reduce((a, b) => (b.pd > a.pd ? b : a));                 // дохио: аль нэг хүрээний P(аюул) ≥ T
+      src = "box";
+    } else {
+      cur = await predict(v, v.videoWidth, v.videoHeight, LR.roi_frac);      // 2) амьтан алга -> кадрын төв (харагдахгүй)
+    }
+    if (src !== lastSrc) { hist = []; lastSrc = src; }                       // хүрээ ↔ төв солигдвол дундаж холилдохгүй
+    hist.push({ p: cur.p, x: cur.x });
     if (hist.length > SMOOTH) hist.shift();
     const p = hist[0].p.map((_, k) => hist.reduce((s, h) => s + h.p[k], 0) / hist.length);
     const x = unit(hist[0].x.map((_, i) => hist.reduce((s, h) => s + h.x[i], 0)));
     const { name, k, pd } = show(p, x);
+    updateHud(name, k, pd);
+    drawOverlay();
+    $("stage").classList.toggle("blink", alarm && detOn() && src === "center");   // хүрээгүй дохио -> анивчина
     recent.push(name); if (recent.length > CONFIRM_N) recent.shift();
     const now = Date.now();
     const stable = recent.length === CONFIRM_N && recent.every(r => r === name);
@@ -592,9 +728,10 @@ async function tick() {
   busy = false;
 }
 
+/** Шар хүрээ: зөвхөн детектор унтраалттай (эсвэл ачаалагдаагүй) үед харагдана */
 function placeRoi() {
   const v = $("video"), st = $("stage"), r = $("roi");
-  if (!v.videoWidth) return;
+  if (!v.videoWidth || !stream || detOn()) { r.style.display = "none"; return; }
   const W = st.clientWidth, H = st.clientHeight, s = Math.min(W / v.videoWidth, H / v.videoHeight);
   const vw = v.videoWidth * s, vh = v.videoHeight * s, side = Math.min(vw, vh) * LR.roi_frac;
   Object.assign(r.style, { display: "block", width: side + "px", height: side + "px",
@@ -621,7 +758,8 @@ $("btnCam").onclick = async () => {
     timer = setInterval(tick, EVERY_MS);
     $("btnCam").disabled = true; $("btnStop").disabled = false;
     setCamState(true);
-    $("status").textContent = "Камер ажиллаж байна. Амьтныг шар хайрцагт харуулна уу.";
+    $("status").textContent = detOn() ? "Камер ажиллаж байна. Детектор амьтдыг хүрээлнэ."
+                                      : "Камер ажиллаж байна. Амьтныг шар хайрцагт харуулна уу.";
   } catch (e) {
     $("status").innerHTML = `<span class="err">Камер нээгдсэнгүй: ${e.message}. Хуудас https эсвэл localhost дээр байх ёстой, камерын зөвшөөрөл өгнө үү.</span>`;
   }
@@ -631,9 +769,49 @@ function stopCam() {
   clearInterval(timer); timer = null;
   if (stream) stream.getTracks().forEach(t => t.stop());
   stream = null; $("roi").style.display = "none";
+  boxes = []; drawOverlay(); $("stage").classList.remove("blink");
   $("btnCam").disabled = !session; $("btnStop").disabled = true;
   setCamState(false);
 }
+
+// ---- Детектор асаах / унтраах (унтраавал хуучин шар хүрээ) ----
+function updateDetBtn() {
+  const b = $("btnDet");
+  b.disabled = !coco;
+  b.setAttribute("aria-pressed", String(detOn()));
+  b.textContent = coco ? `Детектор: ${useDet ? "асаалттай" : "унтраалттай"}` : "Детектор: алга";
+}
+$("btnDet").onclick = () => {
+  useDet = !useDet;
+  hist = []; recent = []; boxes = [];
+  $("stage").classList.remove("blink");
+  updateDetBtn(); drawOverlay(); placeRoi();
+};
+
+// ---- Бүтэн дэлгэц (Fullscreen API; дэмжихгүй утсанд (iPhone) — дэлгэц дүүргэсэн CSS горим) ----
+const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+function onFsChange() {
+  const st = $("stage"), on = !!fsElement() || st.classList.contains("fs-fake");
+  st.classList.toggle("fs-on", on);
+  $("btnFs").textContent = on ? "Гарах ✕" : "Бүтэн дэлгэц";
+  placeRoi(); drawOverlay();
+}
+function setFakeFs(on) {
+  $("stage").classList.toggle("fs-fake", on);
+  document.body.style.overflow = on ? "hidden" : "";
+  onFsChange();
+}
+$("btnFs").onclick = async () => {
+  const st = $("stage");
+  if (fsElement()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  if (st.classList.contains("fs-fake")) { setFakeFs(false); return; }
+  const req = st.requestFullscreen || st.webkitRequestFullscreen;
+  if (!req) { setFakeFs(true); return; }
+  try { await req.call(st); } catch { setFakeFs(true); }
+};
+document.addEventListener("fullscreenchange", onFsChange);
+document.addEventListener("webkitfullscreenchange", onFsChange);
+addEventListener("keydown", (e) => { if (e.key === "Escape" && $("stage").classList.contains("fs-fake")) setFakeFs(false); });
 $("btnStop").onclick = () => { stopCam(); $("status").textContent = "Камер зогслоо."; };
 
 // Зураг: таамгийг харуулна, бүртгэлд ОРУУЛАХГҮЙ (бүртгэл зөвхөн камераас)
@@ -777,7 +955,7 @@ function renderAll() { renderDashboard(); renderLog(); renderCounts(); }
 // Өөр цонхонд бүртгэл өөрчлөгдвөл энд ч шинэчлэгдэнэ
 addEventListener("storage", (e) => { if (e.key === LOG_KEY) { log = loadLog(); renderAll(); } });
 
-window.addEventListener("resize", placeRoi);
+window.addEventListener("resize", () => { placeRoi(); drawOverlay(); });
 if (SHEET_VIEW_URL) { $("btnSheet").hidden = false; $("btnSheet").onclick = () => window.open(SHEET_VIEW_URL, "_blank"); }
 $("sheetStatus").textContent = SHEETS_URL ? "Google Sheets: холбогдсон, илрүүлэлт хүлээж байна" : "Google Sheets: тохируулаагүй (SHEETS_URL хоосон). Бүртгэл зөвхөн энэ хөтөчид хадгалагдана.";
 renderAll(); route();
@@ -797,7 +975,19 @@ renderAll(); route();
     renderCounts();
   } catch (e) {
     $("ph").innerHTML = `<span class="err">Загвар ачаалагдсангүй.<br>${e.message}<br>model/backbone.onnx ба model/lr.json байгаа эсэхийг шалгана уу (python train.py үүсгэнэ).</span>`;
+    return;
   }
+  // Детектор: ачаалагдахгүй бол хуучин шар хүрээгээр ажиллана (камер түүнийг хүлээхгүй)
+  try {
+    if (typeof cocoSsd === "undefined") throw new Error("TensorFlow.js / COCO-SSD ачаалагдсангүй (интернет)");
+    coco = await cocoSsd.load({ base: "lite_mobilenet_v2" });
+    $("status").textContent += " · Детектор (COCO-SSD) бэлэн";
+  } catch (e) {
+    coco = null;
+    $("status").innerHTML += ` · <span class="err">Детектор алга: ${e.message}. Шар хүрээгээр ажиллана.</span>`;
+  }
+  hist = []; recent = [];
+  updateDetBtn(); placeRoi(); drawOverlay();
 })();
 </script>
 </body>
