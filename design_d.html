@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Малчны хамгаалагч — загвар D</title>
+<!-- Загвар D «Оюу ба шүр»: зүүн цэстэй вэб програм. Оюу = аюулгүй, шүр = аюултай.
+     Зөвхөн харагдах байдал: камер, загвар ажиллахгүй, өгөгдөл нь жишээ. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+  :root {
+    --silver: #EEF1F3;    /* мөнгө — дэвсгэр */
+    --panel: #FFFFFF;
+    --slate: #1E2D36;     /* цэс */
+    --slate2: #2A3B46;
+    --oyu: #178F8B;       /* оюу — аюулгүй, идэвхтэй */
+    --oyu-soft: #DDF1F0;
+    --shur: #E0503A;      /* шүр — аюултай */
+    --shur-soft: #FCE6E2;
+    --grey: #8C98A3;      /* тодорхойгүй */
+    --ink: #1B2730;
+    --ink2: #5B6873;
+    --line: #D8DEE3;
+    --r: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--silver); color: var(--ink); font: 400 15px/1.55 "Onest", system-ui, sans-serif; }
+  h1, h2, h3 { margin: 0; line-height: 1.2; }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--oyu); outline-offset: 2px; }
+
+  /* ================= Програмын хүрээ ================= */
+  .app { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+  .side { background: var(--slate); color: #E6ECEF; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+  .brand { padding: 22px 20px 18px; display: flex; gap: 12px; align-items: center; }
+  .logo { width: 36px; height: 36px; border-radius: 9px; background: var(--oyu); display: grid; place-items: center; flex: none; }
+  .brand b { display: block; font-size: 1.02rem; font-weight: 700; color: #fff; }
+  .brand small { color: #9DB0BB; font-size: .8rem; }
+  .menu-btn { display: none; }
+  nav.menu { padding: 6px 12px; flex: 1; }
+  nav.menu a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin: 2px 0; border-radius: 8px;
+               color: #C9D5DB; text-decoration: none; font-weight: 500; }
+  nav.menu a svg { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  nav.menu a:hover { background: var(--slate2); color: #fff; }
+  nav.menu a[aria-current="page"] { background: var(--oyu); color: #fff; }
+  nav.menu .badge { margin-left: auto; background: var(--shur); color: #fff; font-size: .75rem; font-weight: 700; padding: 1px 7px; border-radius: 99px; }
+  .cam-state { margin: 12px; padding: 12px 14px; border-radius: 8px; background: var(--slate2); font-size: .88rem; display: flex; align-items: center; gap: 10px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--grey); flex: none; }
+  .on .dot { background: #3CC9B5; box-shadow: 0 0 0 0 rgba(60,201,181,.6); animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(60,201,181,0); } 100% { box-shadow: 0 0 0 0 rgba(60,201,181,0); } }
+  @media (prefers-reduced-motion: reduce) { .on .dot { animation: none; } }
+
+  main { padding: 28px clamp(16px, 3vw, 40px) 48px; min-width: 0; }
+  .page { display: none; max-width: 1180px; }
+  .page.active { display: block; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  .head h1 { font-size: 1.65rem; font-weight: 800; letter-spacing: -.01em; }
+  .head p { margin: 4px 0 0; color: var(--ink2); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; }
+  .card h2 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+  .grid { display: grid; gap: 16px; }
+  .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); } .g2 { grid-template-columns: 1fr 1fr; }
+  .muted { color: var(--ink2); }
+  .btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 9px 16px; border-radius: 8px; font-weight: 600; }
+  .btn:hover { border-color: var(--ink2); }
+  .btn.primary { background: var(--oyu); border-color: var(--oyu); color: #fff; }
+  .btn.primary:hover { background: #127773; }
+  .btn.danger { color: var(--shur); }
+  .tag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 99px; font-size: .82rem; font-weight: 600; white-space: nowrap; }
+  .tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .tag.safe { background: var(--oyu-soft); color: #0F6F6B; }
+  .tag.bad { background: var(--shur-soft); color: #B53A27; }
+  .tag.unk { background: #E9EDF0; color: #56636D; }
+
+  /* ================= Самбар ================= */
+  .tile .k { color: var(--ink2); font-size: .9rem; }
+  .tile .v { font-size: 2.4rem; font-weight: 800; line-height: 1.1; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .tile .s { color: var(--ink2); font-size: .85rem; margin-top: 4px; }
+  .tile.alarm { border-color: #F2B8AE; background: linear-gradient(var(--shur-soft), #fff 70%); }
+  .tile.alarm .v { color: #B53A27; font-size: 1.9rem; }
+  .recent { list-style: none; margin: 0; padding: 0; }
+  .recent li { display: grid; grid-template-columns: 4.2em 1fr auto; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+  .recent li:first-child { border-top: 0; }
+  .recent time { color: var(--ink2); font-variant-numeric: tabular-nums; }
+  .hours { display: flex; align-items: flex-end; gap: 4px; height: 120px; padding-top: 8px; }
+  .hours div { flex: 1; background: var(--oyu); border-radius: 3px 3px 0 0; min-height: 2px; position: relative; }
+  .hours div.has-bad { background: linear-gradient(var(--shur) var(--b), var(--oyu) var(--b)); }
+  .hlab { display: flex; justify-content: space-between; color: var(--ink2); font-size: .78rem; margin-top: 6px; }
+
+  /* ================= Камер ================= */
+  .cam { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start; }
+  .stage { aspect-ratio: 4 / 3; background: #26343D; border-radius: var(--r); position: relative; overflow: hidden; display: grid; place-items: center; }
+  .stage .roi { width: 54%; aspect-ratio: 1; border: 2.5px solid #F2C230; border-radius: 6px; }
+  .stage .hint { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; color: #AFC0C9; font-size: .9rem; }
+  .stage .live { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,.45); color: #fff; font-size: .8rem; padding: 4px 10px; border-radius: 99px; display: flex; gap: 7px; align-items: center; }
+  .stage .live .dot { background: var(--shur); }
+  .ctrl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .alarm-banner { border-radius: var(--r); padding: 18px 20px; background: var(--oyu); color: #fff; margin-bottom: 16px; }
+  .alarm-banner b { display: block; font-size: 2.6rem; font-weight: 800; line-height: 1; letter-spacing: .02em; }
+  .alarm-banner span { opacity: .9; }
+  .alarm-banner.bad { background: var(--shur); }
+  .pd { display: flex; align-items: baseline; justify-content: space-between; }
+  .pd strong { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .meter { position: relative; height: 10px; border-radius: 5px; background: #E5EAEE; margin: 10px 0 6px; }
+  .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--shur); }
+  .meter u { position: absolute; top: -5px; width: 3px; height: 20px; background: var(--ink); border-radius: 2px; transform: translateX(-50%); }
+  .slider { display: flex; align-items: center; gap: 12px; margin: 14px 0 4px; font-weight: 600; }
+  .slider input { flex: 1; accent-color: var(--ink); }
+  .top3 { list-style: none; margin: 0; padding: 0; }
+  .top3 li { display: grid; grid-template-columns: 5.5em 1fr 3em; gap: 10px; align-items: center; padding: 7px 0; }
+  .top3 .bar { height: 8px; border-radius: 4px; background: #E5EAEE; overflow: hidden; }
+  .top3 .bar i { display: block; height: 100%; border-radius: 4px; }
+  .top3 b { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* ================= Бүртгэл: хүснэгт ================= */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
+  .seg button { border: 0; background: none; padding: 8px 14px; font-weight: 600; color: var(--ink2); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .toolbar .sp { flex: 1; }
+  .sheet { overflow: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); max-height: 62vh; }
+  table.grid-t { border-collapse: collapse; width: 100%; min-width: 640px; font-variant-numeric: tabular-nums; }
+  .grid-t th, .grid-t td { border-right: 1px solid #E6EAED; border-bottom: 1px solid #E6EAED; padding: 7px 12px; text-align: left; white-space: nowrap; }
+  .grid-t thead th { position: sticky; top: 0; background: #F5F7F8; font-weight: 600; z-index: 1; }
+  .grid-t thead tr.letters th { background: #EBEFF2; color: var(--ink2); font-weight: 500; font-size: .78rem; text-align: center; padding: 3px; top: 0; }
+  .grid-t thead tr.names th { top: 23px; }
+  .grid-t .rn { background: #F5F7F8; color: var(--ink2); text-align: center; width: 44px; font-size: .82rem; }
+  .grid-t td.num { text-align: right; }
+  .grid-t tr.bad td:not(.rn) { background: #FFF6F4; }
+  .empty { padding: 48px 20px; text-align: center; color: var(--ink2); }
+
+  /* ================= Тоолол ================= */
+  .gtile { display: flex; align-items: center; gap: 14px; }
+  .gtile .sw { width: 12px; height: 40px; border-radius: 4px; }
+  .gtile .v { font-size: 1.8rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .chart { position: relative; }
+  .chart .row { display: grid; grid-template-columns: 8em 1fr; gap: 12px; align-items: center; height: 34px; }
+  .chart .track { height: 100%; display: flex; align-items: center; border-left: 1px solid var(--line);
+                  background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), #EEF1F3 calc(25% - 1px) 25%); }
+  .chart .b { height: 18px; border-radius: 0 4px 4px 0; transition: opacity .15s; }
+  .chart .row:hover .b { opacity: .8; }
+  .chart .row .val { margin-left: 8px; font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+  .chart .grp { font-size: .82rem; color: var(--ink2); margin: 14px 0 4px; }
+  .chart .grp:first-child { margin-top: 0; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: .88rem; color: var(--ink2); margin-bottom: 14px; }
+  .legend span { display: inline-flex; gap: 7px; align-items: center; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; }
+  .tip { position: fixed; pointer-events: none; background: var(--ink); color: #fff; padding: 7px 10px; border-radius: 6px; font-size: .85rem; opacity: 0; transition: opacity .1s; z-index: 50; }
+
+  /* ================= Үр дүн ================= */
+  .stat .v { font-size: 2.3rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat.key { box-shadow: inset 0 4px 0 var(--shur); }
+  figure { margin: 0; }
+  figure img { width: 100%; display: block; border-radius: 6px; border: 1px solid var(--line); background: #fff; }
+  figcaption { color: var(--ink2); font-size: .88rem; margin-top: 8px; }
+
+  /* ================= Хэрхэн ажилладаг ================= */
+  ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; counter-reset: s; }
+  ol.steps li { counter-increment: s; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
+  ol.steps li::before { content: counter(s); display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--slate); color: #fff; font-size: .8rem; font-weight: 700; }
+  ol.steps li:last-child { border-color: var(--shur); }
+  ol.steps li:last-child::before { background: var(--shur); }
+  ol.steps b { display: block; margin: 10px 0 2px; font-size: 1.05rem; }
+  ol.steps span { color: var(--ink2); font-size: .88rem; }
+  .formula { font-size: 1.12rem; line-height: 2; }
+  .formula em { font-style: normal; color: #B53A27; font-weight: 700; }
+
+  ul.list { margin: 0; padding-left: 1.1em; } ul.list li { margin: .4em 0; }
+  dl.meta { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 0; }
+  dl.meta dt { color: var(--ink2); } dl.meta dd { margin: 0; font-weight: 600; }
+
+  /* ================= Утас ================= */
+  @media (max-width: 1100px) { ol.steps { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .side { position: sticky; top: 0; height: auto; z-index: 20; flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .brand { padding: 12px 16px; flex: 1; }
+    .brand small { display: none; }
+    .cam-state { order: 2; margin: 0 6px 0 0; padding: 6px 10px; background: transparent; }
+    .cam-state .txt { display: none; }
+    .menu-btn { display: grid; place-items: center; order: 3; width: 44px; height: 44px; margin-right: 10px; border: 0; border-radius: 8px; background: var(--slate2); color: #fff; }
+    nav.menu { order: 4; flex-basis: 100%; display: none; padding: 4px 10px 12px; border-top: 1px solid var(--slate2); }
+    .side.open nav.menu { display: block; }
+    .g3, .g2, .cam { grid-template-columns: 1fr; }
+    .head h1 { font-size: 1.4rem; }
+    main { padding-top: 20px; }
+  }
+  @media (max-width: 860px) { .grid.keep3 { grid-template-columns: repeat(3, 1fr); gap: 8px; } .keep3 .gtile { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; } .keep3 .sw { width: 28px; height: 6px; } }
+  @media (max-width: 520px) { .g4 { grid-template-columns: 1fr 1fr; } .tile .v, .stat .v { font-size: 1.9rem; } ol.steps { grid-template-columns: 1fr 1fr; }
+    .alarm-banner b { font-size: 2.1rem; } .chart .row { grid-template-columns: 6.2em 1fr; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ================= Зүүн цэс ================= -->
+  <aside class="side" id="side">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/></svg>
+      </div>
+      <div><b>Малчны хамгаалагч</b><small>I.ETC320</small></div>
+    </div>
+    <div class="cam-state on" id="camState" role="status"><span class="dot"></span><span class="txt">Камер ажиллаж байна</span></div>
+    <button class="menu-btn" id="menuBtn" aria-label="Цэс нээх" aria-expanded="false" aria-controls="menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="menu" id="menu" aria-label="Үндсэн цэс">
+      <a href="#dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Самбар</a>
+      <a href="#camera"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>Камер</a>
+      <a href="#log"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg>Бүртгэл<span class="badge" id="badBadge">0</span></a>
+      <a href="#counts"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Тоолол</a>
+      <a href="#results"><svg viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg>Үр дүн</a>
+      <a href="#how"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h3M14 12h3"/></svg>Хэрхэн ажилладаг</a>
+      <a href="#about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Тухай</a>
+    </nav>
+  </aside>
+
+  <main>
+    <!-- ================= Самбар ================= -->
+    <section class="page" id="page-dashboard" aria-labelledby="h-dash">
+      <div class="head"><div><h1 id="h-dash">Самбар</h1><p id="today">Өнөөдөр</p></div>
+        <a class="btn primary" href="#camera" style="text-decoration:none">Камер руу очих</a></div>
+      <div class="grid g3">
+        <div class="card tile"><div class="k">Өнөөдрийн илрүүлэлт</div><div class="v" id="tToday">0</div><div class="s">Тодорхойгүйг тоолоогүй</div></div>
+        <div class="card tile"><div class="k">Аюултай дохио</div><div class="v" id="tBad">0</div><div class="s">Чоно, баавгай, ирвэс</div></div>
+        <div class="card tile alarm"><div class="k">Сүүлийн дохио</div><div class="v" id="tLast">—</div><div class="s" id="tLastP"></div></div>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card">
+          <h2>Сүүлийн илрүүлэлтүүд</h2>
+          <ul class="recent" id="recent"></ul>
+        </div>
+        <div class="card">
+          <h2>Цаг тутмын илрүүлэлт</h2>
+          <p class="muted" style="margin:0">Шүр өнгө нь тухайн цагийн аюултай дохио.</p>
+          <div class="hours" id="hours" aria-label="Цаг тутмын илрүүлэлтийн тоо"></div>
+          <div class="hlab"><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Камер ================= -->
+    <section class="page" id="page-camera" aria-labelledby="h-cam">
+      <div class="head"><div><h1 id="h-cam">Камер</h1><p>Амьтныг шар хүрээнд оруулна уу. Шийдвэр кадр бүрт шинэчлэгдэнэ.</p></div></div>
+      <div class="cam">
+        <div>
+          <div class="stage" id="stage">
+            <div class="live" id="live"><span class="dot"></span>Шууд</div>
+            <div class="roi"></div>
+            <div class="hint" id="stageHint">Жишээ дүрс: камерын зураг энд харагдана</div>
+          </div>
+          <div class="ctrl">
+            <button class="btn primary" id="camOn">Камер асаах</button>
+            <button class="btn" id="camOff">Зогсоох</button>
+            <button class="btn">Зураг оруулах</button>
+          </div>
+        </div>
+        <div>
+          <div class="alarm-banner bad" id="banner" role="alert"><b id="bannerT">ДОХИО</b><span id="bannerS">Чоно илэрлээ, 14:32:08</span></div>
+          <div class="card">
+            <div class="pd"><span class="muted">P(аюул) = p<sub>чоно</sub> + p<sub>баавгай</sub> + p<sub>ирвэс</sub></span><strong id="pdv">0.71</strong></div>
+            <div class="meter"><i style="width:71%"></i><u id="tmark" style="left:45%"></u></div>
+            <label class="slider">Босго T <input type="range" id="t" min="0.05" max="0.95" step="0.05" value="0.45"><span id="tv">0.45</span></label>
+            <p class="muted" style="margin:0 0 14px;font-size:.85rem">T бага бол махчныг алдах нь цөөрөх ч худал дохио олширно.</p>
+            <h2>Хамгийн өндөр 3 магадлал</h2>
+            <ul class="top3">
+              <li><span>Чоно</span><span class="bar"><i style="width:64%;background:var(--shur)"></i></span><b>64%</b></li>
+              <li><span>Нохой</span><span class="bar"><i style="width:22%;background:var(--oyu)"></i></span><b>22%</b></li>
+              <li><span>Ирвэс</span><span class="bar"><i style="width:6%;background:var(--shur)"></i></span><b>6%</b></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Бүртгэл ================= -->
+    <section class="page" id="page-log" aria-labelledby="h-log">
+      <div class="head"><div><h1 id="h-log">Бүртгэл</h1><p>Илрүүлэлт бүр энд мөр болж бичигдэнэ.</p></div></div>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Шүүлтүүр">
+          <button aria-pressed="true" data-f="all">Бүгд</button>
+          <button aria-pressed="false" data-f="bad">Зөвхөн аюултай</button>
+        </div>
+        <span class="muted" id="rowCount"></span>
+        <span class="sp"></span>
+        <button class="btn" id="csv">Excel татах (CSV)</button>
+        <button class="btn danger" id="clear">Цэвэрлэх</button>
+      </div>
+      <div class="sheet">
+        <table class="grid-t">
+          <thead>
+            <tr class="letters"><th class="rn"></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr>
+            <tr class="names"><th class="rn"></th><th>Огноо</th><th>Цаг</th><th>Анги</th><th>Магадлал</th><th>P(аюул)</th><th>Дохио</th></tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= Тоолол ================= -->
+    <section class="page" id="page-counts" aria-labelledby="h-cnt">
+      <div class="head"><div><h1 id="h-cnt">Тоолол</h1><p>Өнөөдрийн бүртгэлээс анги бүрээр тоолсон.</p></div></div>
+      <div class="grid g3 keep3">
+        <div class="card gtile"><span class="sw" style="background:var(--oyu)"></span><div><div class="v" id="gSafe">0</div><div class="muted">Аюулгүй</div></div></div>
+        <div class="card gtile"><span class="sw" style="background:var(--shur)"></span><div><div class="v" id="gBad">0</div><div class="muted">Аюултай</div></div></div>
+        <div class="card gtile"><span class="sw" style="background:var(--grey)"></span><div><div class="v" id="gUnk">0</div><div class="muted">Тодорхойгүй</div></div></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Анги бүрийн илрүүлэлт</h2>
+        <div class="legend"><span><i style="background:var(--oyu)"></i>Аюулгүй</span><span><i style="background:var(--shur)"></i>Аюултай</span><span><i style="background:var(--grey)"></i>Тодорхойгүй</span></div>
+        <div class="chart" id="chart"></div>
+      </div>
+    </section>
+
+    <!-- ================= Үр дүн ================= -->
+    <section class="page" id="page-results" aria-labelledby="h-res">
+      <div class="head"><div><h1 id="h-res">Үр дүн</h1><p>5-fold group cross-validation, 3 өөр seed-ийн дундаж.</p></div></div>
+      <div class="grid g4">
+        <div class="card stat"><div class="muted">Accuracy, 10 анги</div><div class="v">89.2%</div></div>
+        <div class="card stat key"><div class="muted">Аюултай recall</div><div class="v">95.6%</div></div>
+        <div class="card stat key"><div class="muted">Чонын recall</div><div class="v">93.1%</div></div>
+        <div class="card stat"><div class="muted">False alarm</div><div class="v">0.9%</div></div>
+      </div>
+      <p class="muted" style="margin:12px 0 0">Recall нь махчдын хэдэнд нь дохио өгснийг, false alarm нь аюулгүй зурагт худал дохио өгснийг хэлнэ.</p>
+      <div class="grid g2" style="margin-top:16px">
+        <figure class="card"><img src="presentation/confusion_matrix_mn.png" alt="Confusion matrix" loading="lazy"><figcaption>Confusion matrix, нэг test (390 зураг)</figcaption></figure>
+        <figure class="card"><img src="presentation/learning_curve.png" alt="Learning curve" loading="lazy"><figcaption>Learning curve: сургалтын өгөгдлийн 25–100%, 3 seed</figcaption></figure>
+        <figure class="card"><img src="presentation/dataset_before_after.png" alt="Цэвэрлэгээний өмнө ба дараа" loading="lazy"><figcaption>Dataset: 1801 → 1958 зураг (чоно −17, баавгай −76, тодорхойгүй +250)</figcaption></figure>
+        <figure class="card"><img src="presentation/unknown_test_after.png" alt="Танихгүй амьтан, өмнө ба дараа" loading="lazy"><figcaption>Сургалтад ороогүй 36 амьтан: татгалзсан 64%, худал дохио 44% → 36%</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ================= Хэрхэн ажилладаг ================= -->
+    <section class="page" id="page-how" aria-labelledby="h-how">
+      <div class="head"><div><h1 id="h-how">Хэрхэн ажилладаг</h1><p>Бэлэн CNN зургийг 576 тоонд хувиргаж, бид зөвхөн сүүлийн шугаман давхаргыг сургадаг.</p></div></div>
+      <ol class="steps">
+        <li><b>Камер</b><span>Кадрын төв хэсэг (ROI)</span></li>
+        <li><b>CNN</b><span>MobileNetV3-Small, ImageNet жин, өөрчлөгдөхгүй</span></li>
+        <li><b>x</b><span>576 тоо, ‖x‖ = 1</span></li>
+        <li><b>z = W·x + b</b><span>W: 10 × 576, b: 10</span></li>
+        <li><b>softmax</b><span>10 ангийн магадлал p</span></li>
+        <li><b>P(аюул) ≥ T</b><span>Дохио + бүртгэл</span></li>
+      </ol>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card formula">
+          <h2>Томьёо</h2>
+          z<sub>k</sub> = w<sub>k</sub>·x + b<sub>k</sub>, k = 1…10<br>
+          p<sub>k</sub> = e<sup>z<sub>k</sub></sup> / Σ<sub>j</sub> e<sup>z<sub>j</sub></sup><br>
+          P(аюул) = p<sub>чоно</sub> + p<sub>баавгай</sub> + p<sub>ирвэс</sub> ≥ <em>T = 0.45</em> бол дохио<br>
+          s<sub>k</sub> = c<sub>k</sub>·x босгоос бага бол «Тодорхойгүй»
+        </div>
+        <div class="card">
+          <h2>Ангиуд</h2>
+          <p style="margin:0 0 10px"><span class="tag safe">Аюулгүй</span> Адуу, үхэр, хонь, ямаа, тэмээ, нохой</p>
+          <p style="margin:0 0 10px"><span class="tag bad">Аюултай</span> Чоно, баавгай, ирвэс</p>
+          <p style="margin:0"><span class="tag unk">Тодорхойгүй</span> Хүн, эд зүйл, муур, тахиа. Дохио өгөхгүй, тоологдохгүй.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Тухай ================= -->
+    <section class="page" id="page-about" aria-labelledby="h-about">
+      <div class="head"><div><h1 id="h-about">Тухай</h1></div></div>
+      <div class="grid g2">
+        <div class="card">
+          <h2>Төсөл</h2>
+          <dl class="meta">
+            <dt>Хичээл</dt><dd>I.ETC320 Эрчим хүчний мэдээллийн систем ба хиймэл оюун ухаан</dd>
+            <dt>Гүйцэтгэсэн</dt><dd>Erdene-Ochir</dd>
+            <dt>Загвар</dt><dd>MobileNetV3-Small + Logistic Regression</dd>
+            <dt>Dataset</dt><dd>1958 зураг, 10 анги</dd>
+          </dl>
+        </div>
+        <div class="card">
+          <h2>Хязгаарлалт</h2>
+          <ul class="list">
+            <li>Нэг кадрт нэг амьтан таньдаг, detection байхгүй.</li>
+            <li>Шөнийн зураг сургалтад ороогүй.</li>
+            <li>Гепард, бар, панда зэргийг аюултай гэж андуурах нь бий.</li>
+            <li>Test-д чоно 36 л, нэг зураг 2.7 пункт тул CV дундажийг гол тоо болгосон.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Цаашдын ажил</h2>
+          <ul class="list">
+            <li>Шөнийн болон хэт улаан туяаны камерын зураг нэмэх.</li>
+            <li>Видеон дээр кадр хооронд дундажлаж (EMA) дохиог тогтворжуулах.</li>
+            <li>Чонын зургийг нэмж, бодит хотонд турших.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+"use strict";
+// ======================= ЖИШЭЭ ӨГӨГДӨЛ (зөвхөн харагдах байдал) =======================
+const CLASSES = [ // [нэр, бүлэг] — бүлэг: safe / bad / unk
+  ["Адуу", "safe"], ["Үхэр", "safe"], ["Хонь", "safe"], ["Ямаа", "safe"], ["Тэмээ", "safe"], ["Нохой", "safe"],
+  ["Чоно", "bad"], ["Баавгай", "bad"], ["Ирвэс", "bad"], ["Тодорхойгүй", "unk"]];
+const GROUP = Object.fromEntries(CLASSES);
+const TODAY = "2026-12-10";
+// [цаг, анги, магадлал, P(аюул)]
+let log = [
+  ["06:42:10", "Хонь", .91, .02], ["07:05:33", "Хонь", .88, .03], ["07:18:02", "Ямаа", .79, .05],
+  ["08:11:47", "Нохой", .83, .09], ["08:40:15", "Адуу", .94, .01], ["09:02:51", "Тодорхойгүй", .61, .04],
+  ["09:55:20", "Үхэр", .86, .02], ["10:31:09", "Хонь", .90, .03], ["11:14:38", "Тэмээ", .92, .01],
+  ["11:52:44", "Ямаа", .81, .06], ["12:20:05", "Нохой", .77, .18], ["13:03:29", "Хонь", .89, .02],
+  ["13:47:12", "Тодорхойгүй", .55, .07], ["14:32:08", "Чоно", .64, .71], ["14:33:40", "Чоно", .72, .80],
+  ["15:10:56", "Адуу", .93, .01], ["16:25:31", "Үхэр", .87, .03], ["17:02:18", "Ямаа", .84, .04],
+  ["17:44:50", "Хонь", .92, .02], ["18:30:07", "Нохой", .80, .12], ["19:12:43", "Ирвэс", .58, .66],
+  ["20:05:16", "Хонь", .85, .05], ["21:48:22", "Баавгай", .69, .77], ["22:15:39", "Тодорхойгүй", .52, .09]
+].map(([time, cls, p, pd]) => ({ date: TODAY, time, cls, p, pd, alarm: GROUP[cls] === "bad" }));
+let filter = "all";
+const $ = (id) => document.getElementById(id);
+const pct = (v) => (100 * v).toFixed(0) + "%";
+
+// ======================= ЦЭС: #hash солигдоход хуудас солигдоно =======================
+const PAGES = ["dashboard", "camera", "log", "counts", "results", "how", "about"];
+function route() {
+  const name = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "dashboard";
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + name));
+  document.querySelectorAll("nav.menu a").forEach(a =>
+    a.getAttribute("href") === "#" + name ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  $("side").classList.remove("open"); $("menuBtn").setAttribute("aria-expanded", "false");
+  window.scrollTo(0, 0);
+}
+addEventListener("hashchange", route);
+$("menuBtn").onclick = () => {
+  const open = $("side").classList.toggle("open");
+  $("menuBtn").setAttribute("aria-expanded", String(open));
+};
+
+// ======================= Самбар =======================
+function renderDashboard() {
+  const animals = log.filter(r => GROUP[r.cls] !== "unk"), alarms = log.filter(r => r.alarm);
+  $("today").textContent = `Өнөөдөр, ${TODAY}`;
+  $("tToday").textContent = animals.length;
+  $("tBad").textContent = alarms.length;
+  const last = alarms[alarms.length - 1];
+  $("tLast").textContent = last ? `${last.cls}, ${last.time.slice(0, 5)}` : "Дохио алга";
+  $("tLastP").textContent = last ? `P(аюул) = ${last.pd.toFixed(2)}` : "";
+  $("badBadge").textContent = alarms.length; $("badBadge").hidden = !alarms.length;
+  $("recent").innerHTML = log.slice(-6).reverse().map(r =>
+    `<li><time>${r.time.slice(0, 5)}</time><span>${r.cls}</span>${tag(r.cls)}</li>`).join("")
+    || `<li class="muted">Илрүүлэлт алга. Камер асаахад энд харагдана.</li>`;
+  // цаг тутмын багана: 06..23
+  const hrs = [];
+  for (let h = 6; h <= 23; h++) {
+    const rows = log.filter(r => +r.time.slice(0, 2) === h), bad = rows.filter(r => r.alarm).length;
+    hrs.push({ h, n: rows.length, bad });
+  }
+  const max = Math.max(1, ...hrs.map(x => x.n));
+  $("hours").innerHTML = hrs.map(x => `<div class="${x.bad ? "has-bad" : ""}" style="height:${100 * x.n / max}%;--b:${100 * x.bad / Math.max(1, x.n)}%"
+      data-tip="${String(x.h).padStart(2, "0")}:00 — ${x.n} илрүүлэлт${x.bad ? `, ${x.bad} дохио` : ""}"></div>`).join("");
+}
+function tag(cls) {
+  const g = GROUP[cls];
+  return g === "bad" ? `<span class="tag bad">Аюултай</span>` : g === "unk" ? `<span class="tag unk">Тодорхойгүй</span>` : `<span class="tag safe">Аюулгүй</span>`;
+}
+
+// ======================= Камер (жишээ) =======================
+const P = 0.71;
+function setCam(on) {
+  $("camState").classList.toggle("on", on);
+  $("camState").querySelector(".txt").textContent = on ? "Камер ажиллаж байна" : "Камер унтарсан";
+  $("live").hidden = !on;
+  $("stageHint").textContent = on ? "Жишээ дүрс: камерын зураг энд харагдана" : "Камер унтарсан. «Камер асаах» товчийг дарна уу.";
+}
+$("camOn").onclick = () => setCam(true);
+$("camOff").onclick = () => setCam(false);
+$("t").oninput = (e) => {
+  const T = +e.target.value, bad = P >= T;
+  $("tv").textContent = T.toFixed(2); $("tmark").style.left = 100 * T + "%";
+  $("banner").classList.toggle("bad", bad);
+  $("bannerT").textContent = bad ? "ДОХИО" : "Аюулгүй";
+  $("bannerS").textContent = bad ? "Чоно илэрлээ, 14:32:08" : `P(аюул) ${P} < T ${T.toFixed(2)}, дохио өгөхгүй`;
+};
+
+// ======================= Бүртгэл =======================
+function renderLog() {
+  const rows = log.map((r, i) => ({ ...r, n: i + 1 })).filter(r => filter === "all" || r.alarm);
+  $("rowCount").textContent = `${rows.length} мөр`;
+  $("logBody").innerHTML = rows.length ? rows.map(r => `<tr class="${r.alarm ? "bad" : ""}"><td class="rn">${r.n}</td><td>${r.date}</td><td>${r.time}</td>
+      <td>${r.cls}</td><td class="num">${pct(r.p)}</td><td class="num">${r.pd.toFixed(2)}</td><td>${r.alarm ? `<span class="tag bad">Тийм</span>` : `<span class="muted">Үгүй</span>`}</td></tr>`).join("")
+    : `<tr><td colspan="7" class="empty">${log.length ? "Аюултай дохио алга." : "Бүртгэл хоосон. Камер асаахад илрүүлэлт энд бичигдэнэ."}</td></tr>`;
+}
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  filter = b.dataset.f;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  renderLog();
+});
+$("csv").onclick = () => {
+  const head = ["Огноо", "Цаг", "Анги", "Магадлал %", "P(аюул)", "Дохио"];
+  const body = log.map(r => [r.date, r.time, r.cls, (100 * r.p).toFixed(0), r.pd.toFixed(2), r.alarm ? "Тийм" : "Үгүй"]);
+  const csv = "﻿" + [head, ...body].map(r => r.join(",")).join("\r\n"); // BOM: Excel-д Монгол үсэг зөв
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), download: `burtgel_${TODAY}.csv` });
+  a.click(); URL.revokeObjectURL(a.href);
+};
+$("clear").onclick = () => {
+  if (!log.length || !confirm(`Бүртгэлийн ${log.length} мөрийг устгах уу? Буцаах боломжгүй.`)) return;
+  log = []; renderAll();
+};
+
+// ======================= Тоолол =======================
+function renderCounts() {
+  const cnt = Object.fromEntries(CLASSES.map(([c]) => [c, 0]));
+  log.forEach(r => cnt[r.cls]++);
+  const sum = (g) => CLASSES.filter(c => c[1] === g).reduce((s, [c]) => s + cnt[c], 0);
+  $("gSafe").textContent = sum("safe"); $("gBad").textContent = sum("bad"); $("gUnk").textContent = sum("unk");
+  const max = 1.12 * Math.max(1, ...Object.values(cnt)), total = Math.max(1, log.length);
+  const color = { safe: "var(--oyu)", bad: "var(--shur)", unk: "var(--grey)" };
+  const label = { safe: "Аюулгүй", bad: "Аюултай", unk: "Тодорхойгүй" };
+  let html = "", prev = "";
+  CLASSES.forEach(([c, g]) => {
+    if (g !== prev) { html += `<div class="grp">${label[g]}</div>`; prev = g; }
+    html += `<div class="row" data-tip="${c}: ${cnt[c]} илрүүлэлт, нийтийн ${(100 * cnt[c] / total).toFixed(0)}%">
+      <span>${c}</span><span class="track"><span class="b" style="width:${100 * cnt[c] / max}%;background:${color[g]}"></span><span class="val">${cnt[c]}</span></span></div>`;
+  });
+  $("chart").innerHTML = html;
+}
+
+// ======================= Hover tooltip (график) =======================
+document.addEventListener("mousemove", (e) => {
+  const el = e.target.closest("[data-tip]"), tip = $("tip");
+  if (!el) { tip.style.opacity = 0; return; }
+  tip.textContent = el.dataset.tip; tip.style.opacity = 1;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px";
+  tip.style.top = e.clientY + 14 + "px";
+});
+
+function renderAll() { renderDashboard(); renderLog(); renderCounts(); }
+renderAll(); route();
+</script>
+</body>
+</html>
