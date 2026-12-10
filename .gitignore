@@ -25,3 +25,4 @@ unknown_candidates.csv
 unknown_eval_*.json
 unknown_test/
 unknown_test_removed/
+det_eval_results.json
