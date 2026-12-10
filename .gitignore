@@ -11,12 +11,17 @@ __pycache__/
 .idea/
 venv/
 .venv/
-# model/ (lr.json, backbone.onnx), confusion_matrix.png-г ОРУУЛНА — вэб хуудсанд хэрэгтэй
+# model/ (lr.json, backbone.onnx), fonts/, presentation/-г ОРУУЛНА — вэб хуудсанд хэрэгтэй
 # audit.py-ийн гаралт (дахин үүсгэж болно)
 audit_*.csv
 audit_*.html
-# сургалтад ороогүй шалгалтын зураг (жагсаалт нь git-д орно)
-unknown_test/*
-!unknown_test/unknown_list.csv
-unknown_test_removed/*
-!unknown_test_removed/moved.csv
+# дизайны ноорог, хуучин хуудас (локалд үлдэнэ)
+design_*.html
+index_old.html
+confusion_matrix.png
+# локал бүртгэл, шалгалтын түр файл (локалд үлдэнэ)
+log.csv
+unknown_candidates.csv
+unknown_eval_*.json
+unknown_test/
+unknown_test_removed/
