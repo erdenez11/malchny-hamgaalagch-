@@ -128,7 +128,15 @@
   .hud .hp { margin-left: auto; font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   .stage.fs-on { aspect-ratio: auto; width: 100vw; height: 100vh; border-radius: 0; background: #000; }
   .stage.fs-on .hud { display: flex; }
-  .stage.fs-fake { position: fixed; inset: 0; z-index: 1000; height: 100dvh; }
+  /* Утас/таблет: Fullscreen API-гүй, CSS-ээр дэлгэц дүүргэнэ (dvh = хаягийн мөрийг тооцсон өндөр) */
+  .stage.fs-fake { position: fixed; inset: 0; z-index: 1000; width: auto; height: 100vh; height: 100dvh; touch-action: none; }
+  html.fs-lock, html.fs-lock body { overflow: hidden; overscroll-behavior: none; }
+  /* Утас босоо: камер босоо зураг өгдөг тул 3:4; HUD жижиг фонттой */
+  @media (max-width: 860px) and (orientation: portrait) { .stage { aspect-ratio: 3 / 4; } }
+  @media (max-width: 520px) {
+    .hud { left: 8px; right: 8px; bottom: 8px; gap: 4px 10px; padding: 8px 12px; }
+    .hud b { font-size: 1.4rem; } .hud .hp { font-size: 1.05rem; }
+  }
   .ctrl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .status { margin: 10px 0 0; color: var(--ink2); font-size: .9rem; }
   .banner { border-radius: var(--r); padding: 18px 20px; background: #56636D; color: #fff; margin-bottom: 16px; }
@@ -788,25 +796,33 @@ $("btnDet").onclick = () => {
   updateDetBtn(); drawOverlay(); placeRoi();
 };
 
-// ---- Бүтэн дэлгэц (Fullscreen API; дэмжихгүй утсанд (iPhone) — дэлгэц дүүргэсэн CSS горим) ----
+// ---- Бүтэн дэлгэц: компьютер = Fullscreen API; утас/таблет (iPhone) = дэлгэц дүүргэсэн CSS горим (fs-fake) ----
+const IS_TOUCH = matchMedia("(pointer: coarse)").matches || /iPhone|iPad|iPod/.test(navigator.userAgent)
+  || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);   // iPadOS өөрийгөө Mac гэж нэрлэдэг
+const FS_GUARD_MS = 1500;    // fullscreen орсноос 1.5 сек дотор өөрөө гарвал -> CSS горим
+let fsSince = 0;             // Fullscreen API-д орсон мөч (0 = ороогүй / хэрэглэгч өөрөө гарсан)
 const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
 function onFsChange() {
-  const st = $("stage"), on = !!fsElement() || st.classList.contains("fs-fake");
+  const st = $("stage");
+  if (fsElement()) fsSince = Date.now();
+  else if (fsSince && Date.now() - fsSince < FS_GUARD_MS) { fsSince = 0; setFakeFs(true); return; }
+  else fsSince = 0;
+  const on = !!fsElement() || st.classList.contains("fs-fake");
   st.classList.toggle("fs-on", on);
   $("btnFs").textContent = on ? "Гарах ✕" : "Бүтэн дэлгэц";
   placeRoi(); drawOverlay();
 }
 function setFakeFs(on) {
   $("stage").classList.toggle("fs-fake", on);
-  document.body.style.overflow = on ? "hidden" : "";
+  document.documentElement.classList.toggle("fs-lock", on);                    // ард байгаа хуудас гүйлгэгдэхгүй
   onFsChange();
 }
 $("btnFs").onclick = async () => {
   const st = $("stage");
-  if (fsElement()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  if (fsElement()) { fsSince = 0; (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
   if (st.classList.contains("fs-fake")) { setFakeFs(false); return; }
   const req = st.requestFullscreen || st.webkitRequestFullscreen;
-  if (!req) { setFakeFs(true); return; }
+  if (IS_TOUCH || !req) { setFakeFs(true); return; }
   try { await req.call(st); } catch { setFakeFs(true); }
 };
 document.addEventListener("fullscreenchange", onFsChange);
