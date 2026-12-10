@@ -10,6 +10,7 @@
 | Загвар | MobileNetV3-Small (frozen) → LR, C = 10, T = 0.45, 10 анги (other орно) |
 | Орчин | `check_setup.py` 9/9 (камергүй); opencv 5.1.0 GUI ажиллана; fiftyone хөндөөгүй |
 | Вэб / GitHub | `model/lr.json`, `model/backbone.onnx` локал шинэчлэгдсэн; `index.html` = дизайн D (зүүн цэстэй програм, localStorage бүртгэл, локал фонт), хуучин нь `index_old.html`; хөтөч дээр шалгасан, ажиллана (хэрэглэгч); GitHub `erdenez11/malchny-hamgaalagch-` `main` руу push хийсэн (2026-12-10, commit — доор «GitHub» хэсэгт) |
+| Детектор (туршилт) | `live_det.py`: FasterRCNN MobileNetV3-320 (COCO) → хүрээ бүр CNN → LR. Ижил test 390: ойр — чоно 34/36 (ROI-тэй ижил), FA 0.020 → 0.029; хол 35% (симуляц) — чоно 12 → 31/36, аюултай recall 0.47 → 0.82; хол 20% — чоно 3 → 12/36. Детектор ≈ 185–215 мс/кадр (CPU); синтетик бичлэг дээр 9.8 FPS (FasterRCNN, DET_EVERY = 3, дэлгэцэнд зурах хугацаагүй). Камераар туршаагүй |
 
 ## GitHub
 | Зүйл | Утга |
@@ -59,13 +60,14 @@ Test-д чоно 36–37 л байдаг тул нэг test-ийн тоо ±5 п
 | `learning_curve.png` | Train 25/50/75/100%, 3 seed | `python learning_curve.py` |
 | `unknown_test_before.png` | Танихгүй амьтан, other 190 загвар (46 зураг) | `python unknown_eval.py before` |
 | `unknown_test_after.png` | Танихгүй амьтан өмнө ↔ дараа (ижил 36 зураг) | `python unknown_eval.py after` |
+| `detector_far.png` | Ойр / хол 35% / хол 20% (симуляц): шар хүрээ ↔ FasterRCNN, чонын ба аюултай recall | `python det_eval.py` → `python det_eval.py plot` |
 
 `compare_test.png`, `compare_cv.png` нь other ангигүй үеийн (9 анги) цэвэрлэгээний харьцуулалт.
 
 ## Маргаашийн ажил
-0. **Детектор туршилт (12/10):** `live_det.py` — COCO детектор (SSDlite320 / FasterRCNN-320, torchvision) →
-   хүрээ бүрийг CNN → LR; `det_eval.py`-аар ойр/хол (симуляц) зураг дээр ROI ↔ детектор, чонын recall, FPS.
-   `live.py`, `index.html`-д хүрэхгүй.
+0. **Детектор туршилт (12/10):** код + зурган хэмжилт ХИЙГДСЭН (дээрх хүснэгт). Үлдсэн: хэрэглэгч камераар
+   `python live_det.py` туршиж FPS, худал хүрээ (хүн, сандал), хол/ойр чоно-ирвэсийн зургийг хэлэх;
+   боломжтой бол бодит хөдөлгөөнтэй .mp4 бичлэг дээр шалгах.
 1. **Вэб дизайн:** `index.html`-ийн тоог шинэчлэх (89.3% → 89.2%, 90.7% → 95.6%, чонын recall 93.1% нэмэх);
    `model/lr.json` 10 анги (other) зөв ачаалагдаж байгааг хөтөч дээр шалгах.
 2. ~~GitHub push~~ — хийгдсэн (2026-12-10). GitHub Pages ачаалагдаж байгааг шалгах.

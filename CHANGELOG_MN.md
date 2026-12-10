@@ -2,6 +2,20 @@
 
 Шинэ өөрчлөлт хамгийн дээр бичигдэнэ.
 
+## 2026-12-10 — 6. Детектор туршилт: live_det.py, det_eval.py, detector_far.png
+- **Яагаад:** live.py кадрын НЭГ хайрцгийг ангилдаг — хол (жижиг) амьтанд дэвсгэр давамгайлж, олон амьтныг ялгахгүй.
+- **Юу:** `live_det.py` (шинэ) — torchvision COCO детектор (`DETECTOR = "frcnn"`, FasterRCNN MobileNetV3-320; эсвэл
+  "ssdlite") амьтны хүрээг олж, хүрээ бүрийг CNN → LR-ээр ангилна; оюу/шүр/саарал хүрээ, аль нэг нь P(аюул) ≥ T
+  бол ДОХИО; олохгүй бол шар төв хүрээ. Excel, cooldown, CONFIRM_N, гистерезис, alerts/ — live.py-ийн тогтмол,
+  функцийг импортолсон (live.py, index.html өөрчлөгдөөгүй). FPS = сүүлийн 30 кадрын бодит хурд.
+- `det_eval.py` (шинэ) — ижил group test дээр ROI ↔ SSDlite ↔ FasterRCNN, ойр / хол 35% / хол 20% (симуляц);
+  `python det_eval.py plot` → `presentation/detector_far.png`. Тоо: `results_log.md` (7).
+- **Тоо:** ойр — чоно 34/36 хэвээр, FA 0.020 → 0.029; хол 35% — чоно 12 → 31/36, аюултай recall 0.47 → 0.82.
+- **Алдаа (засагдсан):** `open_source(src=VIDEO_SOURCE)`-ийн default утга тодорхойлох үед тогтсон тул тестэд
+  файлаар сольсон нь үйлчлээгүй, вэбкамер нээгдсэн → `src=None` болгож дуудах үед уншдаг болгосон.
+  Тест скрипт `open_camera`-г хориглож, Excel-ийг хуурамч функцээр сольдог.
+- Детекторын жин анх татагдсан (`~/.cache/torch/hub/checkpoints`, SSDlite 13 MB, FasterRCNN 74 MB); pip install хийгээгүй.
+
 ## 2026-12-10 — 5. GitHub push (erdenez11/malchny-hamgaalagch-, main)
 - **Юу:** `animal_guard/`-ийг GitHub repo-той холбов (`origin`, салаа `master` → `main`). Хуучин GitHub-ийн
   6 commit-ийг `merge --allow-unrelated-histories`-оор нэгтгэсэн (force push хийгээгүй); ижил нэртэй файлд

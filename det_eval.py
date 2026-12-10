@@ -13,6 +13,7 @@ Test = train.py-ийн ИЖИЛ group test (model.pkl эдгээр зургий�
          FA (6 аюулгүй амьтан), other-д дохио, детектор/CNN-ийн мс -> FPS.
 Ажиллуулах:  python det_eval.py            (2 детектор)
              python det_eval.py ssdlite    (нэг)
+             python det_eval.py plot       (det_eval_results.json -> presentation/detector_far.png)
 """
 import json
 import sys
@@ -134,7 +135,48 @@ def print_tables(allres):
             print(f"| {MN_NAME[c]} | " + " | ".join(vals) + " |")
 
 
+def plot_far(det="frcnn", path="presentation/detector_far.png"):
+    """PPT-ийн график: 3 горим × (шар хүрээ ↔ детектор), чонын ба аюултай recall. Тоо = OUT_FILE."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from make_figures import SIZE, DPI, BEFORE, AFTER, TEXT, TEXT2, GRID, clean_axes   # ижил хэв маяг
+    with open(OUT_FILE, encoding="utf-8") as f:
+        res = json.load(f)
+    modes = [m for m, _ in MODES]
+    x, w = np.arange(len(modes)), 0.36
+    fig, axes = plt.subplots(1, 2, figsize=SIZE, sharey=True)
+    for ax, key, title in zip(axes, ["wolf_recall", "danger_recall"], ["Чонын recall", "Аюултай recall"]):
+        for off, name, col, lab in [(-w / 2, "ROI", BEFORE, "Шар хүрээ (live.py)"),
+                                    (w / 2, det, AFTER, "FasterRCNN детектор + CNN")]:
+            vals = [res[name][m][key] for m in modes]
+            bars = ax.bar(x + off, vals, w - 0.02, color=col, label=lab, zorder=2)
+            for b, v in zip(bars, vals):
+                ax.text(b.get_x() + b.get_width() / 2, v + 0.015, f"{100 * v:.0f}%",
+                        ha="center", va="bottom", fontsize=22, fontweight="bold", color=TEXT)
+        ax.set_title(title, fontsize=28, loc="left", pad=16)
+        ax.set_xticks(x, modes)
+        ax.set_ylim(0, 1.08)
+        ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0], ["0%", "25%", "50%", "75%", "100%"], color=TEXT2)
+        ax.grid(axis="y", color=GRID, zorder=0)
+        clean_axes(ax)
+    handles, labels = axes[0].get_legend_handles_labels()       # legend графикийн гадна (баганатай давхцахгүй)
+    fig.legend(handles, labels, frameon=False, ncol=2, loc="upper left", bbox_to_anchor=(0.012, 0.865))
+    n_wolf = res["ROI"][modes[0]]["wolf_n"]
+    fig.suptitle("Ойр ба хол амьтан: шар хүрээ ↔ FasterRCNN детектор", x=0.02, ha="left",
+                 fontsize=34, fontweight="bold")
+    fig.text(0.02, 0.875, f"Ижил test 390 зураг (чоно {n_wolf}), босго T = 0.45", fontsize=22, color=TEXT2)
+    fig.text(0.02, 0.03, "Хол горим = симуляц (саарал дэвсгэр): зургийг кадрын өндрийн 35% / 20% болгож "
+             "1280×720 кадрт тавьсан.", fontsize=18, color=TEXT2)
+    fig.subplots_adjust(left=0.05, right=0.98, top=0.70, bottom=0.12, wspace=0.08)
+    fig.savefig(path, dpi=DPI)
+    plt.close(fig)
+    print("  ->", path)
+
+
 def main():
+    if sys.argv[1:] == ["plot"]:                    # python det_eval.py plot — зөвхөн график (хэмжилтгүй)
+        return plot_far()
     dets = sys.argv[1:] or DETECTORS
     pack = joblib.load(MODEL_FILE)
     clf, T = pack["clf"], pack["threshold"]

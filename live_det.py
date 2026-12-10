@@ -28,7 +28,7 @@ from live import (COOLDOWN, CONFIRM_N, HYSTERESIS, UNKNOWN_P, BEEP_EVERY, MIN_BR
                   beep, save_alert, roi_box, image_quality)
 
 VIDEO_SOURCE = 0       # 0 = камер;  "video.mp4" = бичлэг дээр турших
-DETECTOR = "ssdlite"   # "ssdlite" = SSDlite320 MobileNetV3 (хурдан);  "frcnn" = FasterRCNN MobileNetV3-320
+DETECTOR = "frcnn"     # "frcnn" = FasterRCNN MobileNetV3-320 (det_eval: хол амьтанд сайн);  "ssdlite" = SSDlite320
 DET_SCORE = 0.3        # детекторын итгэл үүнээс бага хүрээг хаяна
 DET_EVERY = 3          # хэдэн кадр тутам детектор + CNN ажиллуулах (хооронд сүүлийн хүрээг зурна)
 MAX_BOXES = 5          # нэг кадрт хамгийн ихдээ хэдэн хүрээ ангилах (хурдны төлөө)
