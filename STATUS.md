@@ -1,4 +1,4 @@
-# STATUS — Малчны хамгаалагч (2026-12-09 орой)
+# STATUS — Малчны хамгаалагч (2026-12-10)
 
 Дэлгэрэнгүй тоо: `results_log.md` · өөрчлөлт бүр: `CHANGELOG_MN.md` · git: `git log --oneline`.
 
@@ -9,7 +9,7 @@
 | Үнэлгээ | Group split (cos ≥ 0.97 = нэг бүлэг), StratifiedGroupKFold |
 | Загвар | MobileNetV3-Small (frozen) → LR, C = 10, T = 0.45, 10 анги (other орно) |
 | Орчин | `check_setup.py` 9/9 (камергүй); opencv 5.1.0 GUI ажиллана; fiftyone хөндөөгүй |
-| Вэб / GitHub | `model/lr.json`, `model/backbone.onnx` локал шинэчлэгдсэн; `index.html`-ийн тоо ХУУЧИН (89.3%, 90.7%); push хийгээгүй |
+| Вэб / GitHub | `model/lr.json`, `model/backbone.onnx` локал шинэчлэгдсэн; `index.html`-ийн тоо шинэчлэгдсэн (2026-12-10; `lr.json` ↔ `model.pkl` ижил гэж шалгасан); хөтөч дээр камераар шалгаагүй; push хийгээгүй |
 
 ## Эцсийн тоо — 5-fold group CV × 3 seed дундаж (ГОЛ ТОО, тайланд үүнийг)
 | Үзүүлэлт | Утга |

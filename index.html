@@ -41,8 +41,9 @@
   .grid { display: grid; gap: 18px; }
   .g-main { grid-template-columns: 1.65fr 1fr; }
   .g-4 { grid-template-columns: repeat(4, 1fr); }
+  .g-5 { grid-template-columns: repeat(5, 1fr); }
   .g-2 { grid-template-columns: 1fr 1fr; }
-  @media (max-width: 980px) { .g-main, .g-2 { grid-template-columns: 1fr; } .g-4 { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 980px) { .g-main, .g-2 { grid-template-columns: 1fr; } .g-4, .g-5 { grid-template-columns: 1fr 1fr; } }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 20px 22px;
     backdrop-filter: blur(10px); position: relative; overflow: hidden; }
   .card h2 { font-size: 1.15rem; font-weight: 600; margin: 0 0 4px; }
@@ -102,6 +103,7 @@
   td:first-child { border-radius: 10px 0 0 10px; } td:last-child { border-radius: 0 10px 10px 0; }
   .tag { display: inline-block; padding: 2px 10px; border-radius: 8px; font-size: .8rem; font-weight: 600; }
   .tag.ok { background: rgba(61,252,159,.15); color: var(--neon); } .tag.bad { background: rgba(255,77,77,.15); color: var(--red); }
+  .tag.unk { background: rgba(255,255,255,.1); color: var(--ink3); }
   .log { max-height: 260px; overflow-y: auto; }
   pre { background: rgba(0,0,0,.35); color: #bfffe0; padding: 14px; border-radius: 12px; overflow-x: auto; font-size: .86rem; border: 1px solid var(--line); }
   img.fig { width: 100%; border-radius: 14px; background: #fff; }
@@ -161,11 +163,12 @@
   </div>
 
   <!-- ================= Үзүүлэлт ================= -->
-  <section class="title">Үр дүн (test хэсэг)</section>
-  <div class="grid g-4">
-    <div class="card stat"><div class="k">Accuracy (9 анги)</div><div class="v"><span>89.3</span><small> %</small></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="card stat"><div class="k">Аюултай recall</div><div class="v"><span>90.7</span><small> %</small></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="card stat"><div class="k">False alarm</div><div class="v"><span>0.5</span><small> %</small></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section class="title">Үр дүн (5-fold group cross-validation × 3 seed, дундаж)</section>
+  <div class="grid g-5">
+    <div class="card stat"><div class="k">Accuracy (10 анги)</div><div class="v"><span>89.2</span><small> %</small></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="card stat"><div class="k">Аюултай recall</div><div class="v"><span>95.6</span><small> %</small></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="card stat"><div class="k">Чонын recall</div><div class="v"><span>93.1</span><small> %</small></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="card stat"><div class="k">False alarm</div><div class="v"><span>0.9</span><small> %</small></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
     <div class="card stat neon"><div class="k">Сонгосон босго T</div><div class="v">0.45</div><div class="hint" style="margin:8px 0 0">Cross-validation-оор сонгосон</div></div>
   </div>
 
@@ -181,7 +184,7 @@
     </div>
     <div class="card">
       <h2>Confusion matrix</h2>
-      <p class="hint">Мөр = жинхэнэ анги, багана = таамаг</p>
+      <p class="hint">Мөр = жинхэнэ анги, багана = таамаг (нэг test, 390 зураг)</p>
       <img class="fig" src="confusion_matrix.png" alt="Confusion matrix">
     </div>
   </div>
@@ -191,49 +194,55 @@
   <div class="grid g-2">
     <div class="card">
       <h2>Асуудал ба шийдэл</h2>
-      <p>Малчид чоно, ирвэсний дайралтаас болж мал алддаг. Систем камераар 9 анги амьтан таниж, махчин байх
+      <p>Малчид чоно, ирвэсний дайралтаас болж мал алддаг. Систем камераар 9 анги амьтан таниж (бусад зүйлийг "Тодорхойгүй" гэж татгалзаж), махчин байх
         магадлал босгоос давбал дохио өгч, бүх илрүүлэлтийг Excel-д бүртгэнэ.</p>
       <table>
         <tr><td><span class="tag ok">Аюулгүй</span></td><td>Адуу, Үхэр, Хонь, Ямаа, Тэмээ, Нохой</td></tr>
         <tr><td><span class="tag bad">Аюултай</span></td><td>Чоно, Баавгай, Ирвэс</td></tr>
+        <tr><td><span class="tag unk">Тодорхойгүй</span></td><td>Хүн, эд зүйл, муур, тахиа… (other анги) — дохио өгөхгүй</td></tr>
       </table>
     </div>
     <div class="card">
       <h2>Систем хэрхэн ажилладаг</h2>
       <pre>Камер → шар хайрцаг → CNN (MobileNetV3-Small)
      → x (D = 576 тоо) → Logistic Regression
-     → p (9 магадлал) → P(аюул) ≥ T ? → дохио</pre>
+     → p (10 магадлал) → P(аюул) ≥ T ? → дохио</pre>
       <ul>
         <li><b>CNN</b>: ImageNet дээр сурсан, жин өөрчлөгдөхгүй (transfer learning)</li>
-        <li><b>LR</b>: бидний сургадаг хэсэг, W (9 × D), b (9)</li>
+        <li><b>LR</b>: бидний сургадаг хэсэг, W (10 × D), b (10)</li>
         <li><b>Вэб</b>: CNN → ONNX, W, b → JSON; браузер ижил томьёогоор бодно</li>
       </ul>
     </div>
     <div class="card">
       <h2>Томьёо</h2>
-      <pre>z_k = w_k · x + b_k                 (k = 1..9)
+      <pre>z_k = w_k · x + b_k                 (k = 1..10)
 p_k = e^(z_k) / Σ_j e^(z_j)         (softmax)
-P(аюул) = p_чоно + p_баавгай + p_ирвэс ≥ T → ДОХИО</pre>
+P(аюул) = p_чоно + p_баавгай + p_ирвэс ≥ T → ДОХИО
+s_k = c_k · x < босго_k → "Тодорхойгүй" (ангийн төвтэй cos)</pre>
       <p><b>Жишээ:</b> z(чоно) = 2, z(нохой) = 1, бусад = 0 → Σe<sup>z</sup> = 17.107 →
-        p(чоно) = 0.432 → P(аюул) = 0.549 ≥ 0.3 → <span class="danger">ДОХИО</span></p>
+        p(чоно) = 0.432 → P(аюул) = 0.549 ≥ 0.45 → <span class="danger">ДОХИО</span></p>
     </div>
     <div class="card">
       <h2>Өгөгдөл</h2>
       <table>
         <tr><td>Аюулгүй</td><td>Адуу, Үхэр, Хонь, Ямаа, Тэмээ, Нохой</td></tr>
         <tr><td>Аюултай</td><td>Чоно, Баавгай, Ирвэс</td></tr>
-        <tr><td>Хуваалт</td><td>80% сургалт (train), 20% шалгалт (test)</td></tr>
+        <tr><td>Тодорхойгүй</td><td>other анги: 250 зураг (хүн, эд зүйл, муур, тахиа)</td></tr>
+        <tr><td>Нийт</td><td>1958 зураг (чоно 183, баавгай 124, бусад ≈200)</td></tr>
+        <tr><td>Хуваалт</td><td>80/20, <b>group split</b>: бараг ижил зураг (cos ≥ 0.97) train, test-д зэрэг орохгүй</td></tr>
+        <tr><td>Цэвэрлэгээ</td><td>Чоно −17 буруу, баавгай −76 хуулбар (устгаагүй, тусад нь хадгалсан)</td></tr>
         <tr><td>Нэмэлт</td><td>Тольдсон (flip) зураг зөвхөн сургалтад</td></tr>
       </table>
       <p style="font-size:.85rem;color:var(--ink3)">Эх сурвалж: Kaggle Animals-10, 15 Animal, Cats in the Wild</p>
     </div>
     <div class="card">
       <h2>Дүгнэлт</h2>
-      <p>Загвар test хэсэгт 9 ангийг 89.3% зөв ангилж, аюулгүй/аюултай бүсийг 96.9% зөв ялгалаа.
-        Махчдын 90.7%-д дохио өгсөн бол малын ердөө 0.5%-ийг махчин гэж андуурсан.
-        Алдсан махчдад ирвэсийг хонь, чоныг адуу гэж таамагласан тохиолдол байсан. Эдгээр ангид
-        зураг цөөн, өнгө, орчин нь төстэй байсан нь шалтгаан байж болох юм.
-        Recall 95%-ийн зорилтод хүрээгүй тул махчдын зургийг нэмэх нь дараагийн алхам.
+      <p>5-fold group cross-validation (3 seed)-ийн дунджаар загвар 10 ангийг 89.2% зөв ангилж,
+        махчдын 95.6%-д (чонын 93.1%-д) дохио өгсөн бол аюулгүй зургийн ердөө 0.9%-д худал дохио өгсөн.
+        Нэг test (390 зураг) дээр бүсийн нарийвчлал 98.5%, аюултай recall 99.0% байв.
+        Буруу шошготой, давхардсан зургийг цэвэрлэж, бараг ижил зургийг train, test-д зэрэг оруулахгүй (group split)
+        болгосноор тоо бага зэрэг буурсан ч илүү шударга болсон.
+        "Тодорхойгүй" (other) анги нэмснээр сургалтад ороогүй 36 амьтны 64%-ийг татгалзаж, худал дохио 44% → 36% болж буурсан.
         Бэлэн CNN-ийн embedding дээр энгийн Logistic Regression сургахад өндөр нарийвчлал гардгийг,
         мөн алдааны өртөг тэнцүү бус үед accuracy-аас гадна recall-ийг хэмжих шаардлагатайг ойлголоо.</p>
       <p>Recall-ийг accuracy-аас чухалд тавьсан: чоныг "хонь" гэж алдах нь эсрэгээсээ хамаагүй аюултай.</p>
@@ -244,7 +253,8 @@ P(аюул) = p_чоно + p_баавгай + p_ирвэс ≥ T → ДОХИО<
         <li>Нэг кадрт нэг амьтан (detection байхгүй)</li>
         <li>Шөнийн зураг сургалтад байхгүй</li>
         <li>Браузер зургийг Python-оос арай өөрөөр багасгадаг тул магадлал бага зэрэг зөрж болно</li>
-        <li>Махчдын (ялангуяа ирвэс, чоно) зургийг нэмж recall-ийг 95%-д хүргэх</li>
+        <li>Цоохор том муур (гепард, бар), панда зэрэг танихгүй амьтныг аюултай гэж андуурах нь бий</li>
+        <li>Test-д чоно 36 л — нэг зураг = 2.7 пункт, тиймээс CV дундажийг гол тоо болгосон</li>
       </ul>
     </div>
   </div>
