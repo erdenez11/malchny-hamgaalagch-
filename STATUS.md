@@ -11,6 +11,13 @@
 | Орчин | `check_setup.py` 9/9 (камергүй); opencv 5.1.0 GUI ажиллана; fiftyone хөндөөгүй |
 | Вэб / GitHub | `model/lr.json`, `model/backbone.onnx` локал шинэчлэгдсэн; `index.html` = дизайн D (зүүн цэстэй програм, localStorage бүртгэл, локал фонт), хуучин нь `index_old.html`; хөтөч дээр шалгасан, ажиллана (хэрэглэгч); GitHub `erdenez11/malchny-hamgaalagch-` `main` руу push хийсэн (2026-12-10, commit — доор «GitHub» хэсэгт) |
 
+## GitHub
+| Зүйл | Утга |
+| --- | --- |
+| Repo | `erdenez11/malchny-hamgaalagch-`, салаа `main` (`animal_guard/`-ийн `origin`) |
+| Push хийсэн commit | **`b41f5ca`** (b41f5cadb4d4e0e98fd0c2149a4c59fd625c3392), 2026-12-10, 43 файл |
+| Вэб | https://erdenez11.github.io/malchny-hamgaalagch-/ — Pages `main` салаанаас ("pages build and deployment") |
+
 ## Эцсийн тоо — 5-fold group CV × 3 seed дундаж (ГОЛ ТОО, тайланд үүнийг)
 | Үзүүлэлт | Утга |
 | --- | --- |
