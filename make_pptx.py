@@ -23,8 +23,9 @@ from pptx.util import Inches, Pt
 OUT_FILE = "presentation/Malchny_hamgaalagch.pptx"
 FIG_DIR = "presentation"
 QR_FILE = "presentation/qr_web.png"
+WEB_SHOT = "presentation/web_results.png"    # вэбийн «Үр дүн» хуудас (headless Edge, 1440×900 ×2, зүүн тал 1900×1800)
 WEB_URL = "https://erdenez11.github.io/malchny-hamgaalagch-/"
-EXAMPLE_IMAGE = "dataset/wolf/archive3_0049.jpg"   # усан тэмдэггүй, 640 × 431
+EXAMPLE_IMAGE = "dataset/wolf/archive3_0078.jpg"   # train.py-ийн group TEST хэсэг (загвар хараагүй), 640 × 426
 FONT = "Calibri"                      # Office-д үргэлж байдаг, кирилл (Ө, Ү) бүрэн
 
 # Вэбийн өнгө (index.html :root)
@@ -44,11 +45,11 @@ SW, SH = 13.333, 7.5                  # 16:9 слайд (инч)
 MX = 0.6                              # хажуугийн зай
 
 # 7-р слайд: бодит тооцоо (lr.json · x, EXAMPLE_IMAGE) — (анги, z, p, аюултай эсэх)
-EXAMPLE_ROWS = [("Чоно", "6.85", 0.951, True), ("Ирвэс", "3.73", 0.042, True),
-                ("Ямаа", "1.13", 0.003, False), ("Баавгай", "0.08", 0.001, True),
-                ("Бусад 6 анги", "≤ −0.03", 0.002, False)]
-EXAMPLE_X = "[0.057, 0.024, 0.074, …]"
-EXAMPLE_PD = "0.951 + 0.042 + 0.001 = 0.99"
+EXAMPLE_ROWS = [("Чоно", "5.26", 0.900, True), ("Ямаа", "2.71", 0.070, False),
+                ("Хонь", "1.24", 0.016, False), ("Баавгай", "−1.10", 0.002, True),
+                ("Ирвэс", "−1.25", 0.001, True), ("Бусад 5 анги", "≤ 0.44", 0.011, False)]
+EXAMPLE_X = "[0.014, 0.003, 0.043, …]"
+EXAMPLE_PD = "0.900 + 0.002 + 0.001 = 0.90"
 
 # 9-р слайд: dataset (STATUS.md)
 DATASET = [("Адуу", 201, "safe"), ("Үхэр", 200, "safe"), ("Хонь", 200, "safe"), ("Ямаа", 200, "safe"),
@@ -331,7 +332,7 @@ def s06_cnn(prs):
     s = new_slide(prs)
     title(s, "CNN: зургийг 576 тоо болгох")
     # зүүн: зураг → CNN → x
-    ph = 2.5 * 431 / 640                         # EXAMPLE_IMAGE 640 × 431
+    ph = 2.5 * 426 / 640                         # EXAMPLE_IMAGE 640 × 426
     box(s, MX, 1.75, 2.9, ph + 0.85)
     s.shapes.add_picture(EXAMPLE_IMAGE, Inches(MX + 0.2), Inches(1.95), Inches(2.5), Inches(ph))
     text(s, MX + 0.2, 1.95 + ph + 0.12, 2.5, 0.4, ["Зураг → 224 × 224"], size=16, color=INK2,
@@ -373,13 +374,13 @@ def s07_lr(prs):
         "Сургах: scikit-learn, C = 10"], size=19, color=INK, bullet=True, space=8)
     # баруун: жишээ тооцоо
     x0 = MX + 5.7
-    text(s, x0, 1.6, 6.4, 0.5, [[("Жишээ: чонын зураг (dataset)", {"bold": True, "color": SLATE})]], size=21)
+    text(s, x0, 1.6, 6.4, 0.5, [[("Жишээ: test-ийн чонын зураг (загвар хараагүй)", {"bold": True, "color": SLATE})]], size=21)
     text(s, x0, 2.12, 6.4, 0.4, [[("анги", {}), ("", {})]], size=15, color=INK2)
     text(s, x0 + 1.9, 2.12, 0.9, 0.4, ["z"], size=15, color=INK2, align=PP_ALIGN.RIGHT)
     text(s, x0 + 5.3, 2.12, 0.9, 0.4, ["p"], size=15, color=INK2, align=PP_ALIGN.RIGHT)
     bw = 2.2
     for i, (n, z, p, bad) in enumerate(EXAMPLE_ROWS):
-        y = 2.55 + i * 0.62
+        y = 2.5 + i * 0.53
         text(s, x0, y, 1.9, 0.5, [n], size=19, bold=bad, color=SHUR if bad else INK, anchor=MSO_ANCHOR.MIDDLE)
         text(s, x0 + 1.75, y, 1.05, 0.5, [z], size=19, color=INK, align=PP_ALIGN.RIGHT, anchor=MSO_ANCHOR.MIDDLE)
         box(s, x0 + 3.0, y + 0.14, bw, 0.22, LINE, 0.5)
@@ -393,10 +394,10 @@ def s07_lr(prs):
           [("→ ", {}), ("ДОХИО", {"bold": True, "color": SHUR})]],
          size=20, anchor=MSO_ANCHOR.MIDDLE, space=2)
     notes(s, "Сүүлийн давхарга бол логистик регресс. Анги бүрийн оноо z нь жин w-ийг x-ээр үржүүлж, b нэмсэн "
-             "тоо. Softmax нь эдгээр оноог нийлбэр нь 1 болох магадлал болгоно. Өмнөх слайдын чонын зураг дээр "
-             "чонын оноо 6.85 хамгийн их тул магадлал нь 0.95 гарсан. Хоёрдугаарт ирвэс гарсан ч аюултай тул "
-             "нийлбэр 0.99 болж дохио гарна.\n\n"
-             "(Тоо: model/lr.json ба features.npz, " + EXAMPLE_IMAGE + " — сургалтын dataset-ийн зураг; "
+             "тоо. Softmax нь эдгээр оноог нийлбэр нь 1 болох магадлал болгоно. Өмнөх слайдын чонын зургийг загвар "
+             "сургалтын үеэр хараагүй — test хэсгээс авсан. Чонын оноо 5.26 хамгийн их тул магадлал нь 0.90, "
+             "хоёрдугаарт ямаа 0.07 гарсан. Аюултай гурван ангийн нийлбэр 0.90 нь 0.45-аас их тул дохио гарна.\n\n"
+             "(Тоо: model/lr.json ба features.npz, " + EXAMPLE_IMAGE + " — train.py-ийн group test хэсэг (390 зураг), загвар сураагүй; "
              "make_pptx.py-д бичсэн.)")
 
 
@@ -606,9 +607,12 @@ def s16_web(prs):
         label_box(s, x0, y, 2.3, 0.48, [n], OYU if n == "Камер" else SLATE, size=16, radius=0.5)
         text(s, x0 + 2.45, y, 2.0, 0.48, [d], size=15, color=INK, anchor=MSO_ANCHOR.MIDDLE)
     x1 = x0 + 4.65
-    box(s, x1, 1.6, SW - MX - x1, 4.15, WHITE, 0.04, line=GREY, dash=True)
-    text(s, x1, 1.6, SW - MX - x1, 4.15, [[("[Дэлгэцийн зураг]", {"bold": True, "color": INK2})]],
-         size=22, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    w1 = SW - MX - x1
+    box(s, x1, 1.6, w1, 4.15, WHITE, 0.04)
+    iw = w1 - 0.3
+    s.shapes.add_picture(WEB_SHOT, Inches(x1 + 0.15), Inches(1.75), Inches(iw), Inches(iw * 1800 / 1900))
+    text(s, x1, 1.75 + iw * 1800 / 1900 + 0.1, w1, 0.4, ["«Үр дүн» хуудас"], size=15, color=INK2,
+         align=PP_ALIGN.CENTER)
     label_box(s, x1, 6.0, SW - MX - x1, 0.85, ["Одоо: ДЕМО"], SHUR, size=24)
     notes(s, "Систем вэб програм болж GitHub Pages дээр ажиллаж байгаа — QR кодоор утсаараа нээж болно. Загвар "
              "хөтөч дотор ажилладаг тул зураг сервер рүү явахгүй. Долоон хуудастай: самбар, камер, бүртгэл, тоолол, "
