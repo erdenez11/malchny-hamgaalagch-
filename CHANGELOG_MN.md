@@ -2,6 +2,20 @@
 
 Шинэ өөрчлөлт хамгийн дээр бичигдэнэ.
 
+## 2026-12-10 — 5. GitHub push (erdenez11/malchny-hamgaalagch-, main)
+- **Юу:** `animal_guard/`-ийг GitHub repo-той холбов (`origin`, салаа `master` → `main`). Хуучин GitHub-ийн
+  6 commit-ийг `merge --allow-unrelated-histories`-оор нэгтгэсэн (force push хийгээгүй); ижил нэртэй файлд
+  локал хувилбар давамгайлсан (merge-ийн дараа бүх файл локалтай ижил гэдгийг шалгасан).
+- **Оруулсан (43 файл):** .py (21), `index.html`, `model/`, `fonts/`, `presentation/`, README, STATUS, CHANGELOG,
+  results_log, sources.csv, animals.xlsx, requirements.txt, .gitignore.
+- **git-ээс хассан (дискэнд үлдсэн):** design_a–d.html, index_old.html, confusion_matrix.png, log.csv,
+  unknown_candidates.csv, unknown_eval_*.json, unknown_test/, unknown_test_removed/ (`.gitignore`-д нэмсэн).
+- **GitHub-аас устгасан:** `model/info.txt`, хуучин `confusion_matrix.png`.
+- **animals.xlsx:** локал хувилбараар сольсон (хуучин нь 11/23-ны тоотой байсан). `unelgee` хуудас = нэг test-ийн
+  (390) үр дүн (acc 0.895, аюултай recall 0.990, FA 0.017) — STATUS-ийн "нэг test" мөртэй таарна; гол тоо (CV)
+  тайлан ба вэбэд. Хуудсанд гараар өөрчлөлт хийгээгүй.
+- **Анхаар:** merge нь ignore хийсэн локал `confusion_matrix.png`-г дарж бичсэн — нөөцөөс сэргээсэн (md5 шалгасан).
+
 ## 2026-12-10 — 4. index.html → дизайн D (зүүн цэстэй вэб програм), 2-р шат
 - **Юу:** хуучин хуудсыг `index_old.html` болгож хадгалсан. Шинэ `index.html` нь design_d-ийн 7 хуудастай програм.
 - **Өөрчлөөгүй (diff-ээр шалгасан):** тохиргоо (EVERY_MS, SMOOTH, UNKNOWN_P, CONFIRM_N = 3, COOLDOWN = 3 с,

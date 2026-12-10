@@ -9,7 +9,7 @@
 | Үнэлгээ | Group split (cos ≥ 0.97 = нэг бүлэг), StratifiedGroupKFold |
 | Загвар | MobileNetV3-Small (frozen) → LR, C = 10, T = 0.45, 10 анги (other орно) |
 | Орчин | `check_setup.py` 9/9 (камергүй); opencv 5.1.0 GUI ажиллана; fiftyone хөндөөгүй |
-| Вэб / GitHub | `model/lr.json`, `model/backbone.onnx` локал шинэчлэгдсэн; `index.html` = дизайн D (зүүн цэстэй програм, localStorage бүртгэл, локал фонт), хуучин нь `index_old.html`; хөтөч дээр камераар шалгаагүй; push хийгээгүй |
+| Вэб / GitHub | `model/lr.json`, `model/backbone.onnx` локал шинэчлэгдсэн; `index.html` = дизайн D (зүүн цэстэй програм, localStorage бүртгэл, локал фонт), хуучин нь `index_old.html`; хөтөч дээр шалгасан, ажиллана (хэрэглэгч); GitHub `erdenez11/malchny-hamgaalagch-` `main` руу push хийсэн (2026-12-10, commit — доор «GitHub» хэсэгт) |
 
 ## Эцсийн тоо — 5-fold group CV × 3 seed дундаж (ГОЛ ТОО, тайланд үүнийг)
 | Үзүүлэлт | Утга |
@@ -58,8 +58,7 @@ Test-д чоно 36–37 л байдаг тул нэг test-ийн тоо ±5 п
 ## Маргаашийн ажил
 1. **Вэб дизайн:** `index.html`-ийн тоог шинэчлэх (89.3% → 89.2%, 90.7% → 95.6%, чонын recall 93.1% нэмэх);
    `model/lr.json` 10 анги (other) зөв ачаалагдаж байгааг хөтөч дээр шалгах.
-2. **GitHub push:** юу оруулахыг хамт шийдэх (код, `model/`, `presentation/`); push хийхээс ӨМНӨ зөвшөөрөл.
-   Одоогоор `animal_guard/` локал git (12 commit), remote холбоогүй.
+2. ~~GitHub push~~ — хийгдсэн (2026-12-10). GitHub Pages ачаалагдаж байгааг шалгах.
 3. **PPT:** `presentation/`-ийн 7 графикаар слайд; гол мессеж — цэвэрлэгээ + group split = шударга тоо,
    чонын recall ≈ 93%, other анги худал дохиог бууруулсан.
 4. Сонголттой: `TAILBAR_MN.md` (x, z = W·x + b, softmax p томьёо), README шинэчлэх; камераар `live.py` демо турших.
