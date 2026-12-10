@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Малчны хамгаалагч — загвар B</title>
+<!-- Загвар B «Шөнийн харуул»: чоно ихэвчлэн шөнө дайрдаг. Шөнийн хөх, сарны цайвар, гэрлэн дохионы шар. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+  :root {
+    --night: #10172A;     /* шөнийн тэнгэр — дэвсгэр */
+    --deep: #1A2340;      /* самбар */
+    --rim: #2B365A;       /* хүрээ */
+    --moon: #E9E4D4;      /* сарны гэрэл — текст */
+    --muted: #8D96B2;
+    --amber: #F0A830;     /* харуулын гэрэл — босго, онцлох */
+    --alert: #FF5A4E;     /* аюул */
+    --calm: #7FC8A9;      /* аюулгүй */
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--night); color: var(--moon);
+         font: 400 1rem/1.6 "IBM Plex Sans", system-ui, sans-serif; }
+  h1, h2, .big, .stat b { font-family: "Unbounded", sans-serif; }
+  h2 { font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 600; margin: 0 0 .5em; line-height: 1.2; }
+  p { max-width: 64ch; }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 22px; }
+
+  /* ---------- Дээд мөр ---------- */
+  header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 24px;
+           padding: 22px 0 18px; }
+  h1 { font-size: clamp(1.3rem, 2.4vw, 1.75rem); font-weight: 800; margin: 0; letter-spacing: -.01em; }
+  header p { margin: 0; color: var(--muted); font-size: .95rem; }
+
+  /* ---------- Камер бүтэн өргөнөөр, шийдвэр дээр нь давхарласан (гол онцлог) ---------- */
+  .watch { position: relative; border-radius: 18px; overflow: hidden; min-height: 560px;
+           background:
+             radial-gradient(1px 1px at 12% 18%, #fff8 50%, transparent 51%),
+             radial-gradient(1px 1px at 34% 9%, #fff6 50%, transparent 51%),
+             radial-gradient(1.5px 1.5px at 58% 22%, #fff9 50%, transparent 51%),
+             radial-gradient(1px 1px at 76% 12%, #fff5 50%, transparent 51%),
+             radial-gradient(1px 1px at 88% 30%, #fff7 50%, transparent 51%),
+             linear-gradient(#18213C, #0D1324 70%); }
+  .watch svg.land { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 34%; }
+  .roi { position: absolute; left: 32%; top: 50%; transform: translate(-50%, -50%); width: min(38vw, 340px); aspect-ratio: 1;
+         border: 1.5px solid var(--amber); border-radius: 10px; display: grid; place-items: center; text-align: center; padding: 20px;
+         color: var(--muted); font-size: .95rem; }
+  .controls { position: absolute; left: 22px; bottom: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
+  button { font: 500 .95rem "IBM Plex Sans", sans-serif; padding: 10px 18px; border-radius: 999px; cursor: pointer;
+           border: 1px solid var(--rim); background: rgba(16,23,42,.75); color: var(--moon); }
+  button.on { background: var(--amber); border-color: var(--amber); color: #1A1406; font-weight: 600; }
+  button:hover { border-color: var(--amber); }
+
+  .panel { position: absolute; top: 22px; right: 22px; bottom: 22px; width: min(380px, 40%);
+           background: rgba(26,35,64,.88); border: 1px solid var(--rim); border-radius: 14px; padding: 24px;
+           display: flex; flex-direction: column; backdrop-filter: blur(6px); }
+  .panel .cap { color: var(--muted); font-size: .9rem; margin: 0; }
+  .big { font-size: clamp(3.6rem, 7vw, 5.4rem); font-weight: 800; line-height: 1; margin: 6px 0 4px; color: var(--calm); }
+  .big small { font-size: .4em; font-weight: 600; }
+  .state { font-weight: 600; color: var(--calm); margin: 0 0 18px; }
+  .state.bad, .big.bad { color: var(--alert); }
+  .meter { position: relative; height: 8px; background: var(--rim); border-radius: 4px; margin: 6px 0 4px; }
+  .meter i { position: absolute; inset: 0 auto 0 0; background: var(--calm); border-radius: 4px; }
+  .meter u { position: absolute; top: -6px; width: 3px; height: 20px; background: var(--amber); border-radius: 2px; transform: translateX(-50%); }
+  label.t { display: flex; align-items: center; gap: 12px; margin: 14px 0 22px; font-size: .95rem; }
+  label.t b { color: var(--amber); font-family: "Unbounded", sans-serif; font-weight: 600; }
+  input[type=range] { flex: 1; accent-color: var(--amber); }
+  .top3 { list-style: none; margin: auto 0 0; padding: 0; }
+  .top3 li { display: flex; justify-content: space-between; padding: 9px 0; border-top: 1px solid var(--rim); }
+  .top3 li span:last-child { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .top3 li.d span:first-child { color: var(--alert); }
+
+  /* ---------- Гол тоо: нэг мөр ---------- */
+  section { padding: 72px 0 0; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rim); border: 1px solid var(--rim);
+           border-radius: 14px; overflow: hidden; }
+  .stat { background: var(--night); padding: 26px 24px; }
+  .stat b { display: block; font-size: clamp(2rem, 3.6vw, 2.8rem); font-weight: 600; line-height: 1.05; }
+  .stat span { color: var(--muted); font-size: .95rem; }
+  .stat.wolf b { color: var(--amber); }
+  .note { color: var(--muted); font-size: .92rem; margin: 12px 0 0; }
+
+  /* ---------- Хэрхэн ажилладаг: босоо урсгал ---------- */
+  .how { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: start; }
+  ol.chain { list-style: none; margin: 0; padding: 0; position: relative; }
+  ol.chain::before { content: ""; position: absolute; left: 9px; top: 12px; bottom: 12px; width: 2px; background: var(--rim); }
+  ol.chain li { position: relative; padding: 0 0 22px 40px; }
+  ol.chain li::before { content: ""; position: absolute; left: 3px; top: 7px; width: 14px; height: 14px; border-radius: 50%;
+                        background: var(--night); border: 2px solid var(--amber); }
+  ol.chain li:last-child::before { background: var(--amber); }
+  ol.chain b { display: block; font-family: "Unbounded", sans-serif; font-weight: 600; font-size: 1.05rem; }
+  ol.chain span { color: var(--muted); font-size: .95rem; }
+  .eq { background: var(--deep); border: 1px solid var(--rim); border-radius: 14px; padding: 26px; font-size: 1.1rem; line-height: 2; }
+  .eq .t { color: var(--amber); font-weight: 600; }
+
+  /* ---------- Өгөгдөл ---------- */
+  .data { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .bars { list-style: none; padding: 0; margin: 18px 0 0; }
+  .bars li { display: grid; grid-template-columns: 7.5em 1fr 3em; gap: 12px; align-items: center; padding: 5px 0; font-size: .95rem; }
+  .bars i { display: block; height: 8px; border-radius: 4px; background: var(--muted); }
+  .bars li.d i { background: var(--alert); }
+  .bars li.o i { background: var(--rim); }
+  .bars em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; }
+  figure { margin: 0; background: var(--deep); border: 1px solid var(--rim); border-radius: 14px; padding: 12px; }
+  figure img { width: 100%; display: block; border-radius: 8px; background: #fff; }
+  figcaption { color: var(--muted); font-size: .9rem; margin: 10px 4px 2px; }
+
+  .limits { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .limits ul { margin: 0; padding-left: 1.1em; } .limits li { margin: .5em 0; }
+  .limits li::marker { color: var(--amber); }
+  footer { margin-top: 80px; padding: 28px 0 40px; border-top: 1px solid var(--rim); color: var(--muted); font-size: .9rem; }
+
+  @media (max-width: 900px) {
+    .watch { min-height: 0; display: flex; flex-direction: column; }
+    .watch .scene { position: relative; padding: 24px 16px 18px; }
+    .roi { position: relative; left: auto; top: auto; transform: none; margin: 0 auto; width: 72%; }
+    .controls { position: relative; left: auto; bottom: auto; margin-top: 18px; justify-content: center; }
+    .panel { position: static; width: auto; margin: 0; border-radius: 0; border-width: 1px 0 0; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .how, .data, .limits { grid-template-columns: 1fr; }
+    .figs { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 901px) { .watch .scene { position: absolute; inset: 0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Малчны хамгаалагч</h1>
+    <p>I.ETC320 Эрчим хүчний мэдээллийн систем ба хиймэл оюун ухаан, Erdene-Ochir</p>
+  </header>
+
+  <!-- Шууд турших -->
+  <div class="watch" id="demo">
+    <div class="scene">
+      <svg class="land" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 120 L140 90 L260 110 L420 60 L560 100 L700 70 L860 104 L1000 80 L1200 112 L1200 200 L0 200 Z" fill="#141C33"/>
+        <path d="M0 160 L200 140 L420 156 L640 136 L880 152 L1200 140 L1200 200 L0 200 Z" fill="#0F1629"/>
+      </svg>
+      <div class="roi">Камер асаагаагүй байна.<br>Амьтныг энэ хүрээнд оруулна уу.</div>
+      <div class="controls">
+        <button class="on">Камер асаах</button>
+        <button>Зураг оруулах</button>
+        <button>Зогсоох</button>
+      </div>
+    </div>
+    <aside class="panel" aria-label="Шийдвэр">
+      <p class="cap">P(аюул) = p чоно + p баавгай + p ирвэс</p>
+      <div class="big" id="big">12<small>%</small></div>
+      <p class="state" id="state">Аюулгүй, дохио өгөхгүй</p>
+      <div class="meter"><i style="width:12%"></i><u id="u" style="left:45%"></u></div>
+      <label class="t">Босго T <input type="range" id="t" min="0.05" max="0.95" step="0.05" value="0.45"> <b id="tv">0.45</b></label>
+      <p class="cap">Хамгийн өндөр 3 магадлал</p>
+      <ul class="top3">
+        <li><span>Хонь</span><span>82%</span></li>
+        <li><span>Ямаа</span><span>9%</span></li>
+        <li class="d"><span>Чоно</span><span>5%</span></li>
+      </ul>
+    </aside>
+  </div>
+
+  <section id="stats">
+    <h2>Гол тоо</h2>
+    <div class="stats">
+      <div class="stat"><b>89.2%</b><span>Accuracy, 10 анги</span></div>
+      <div class="stat"><b>95.6%</b><span>Аюултай recall</span></div>
+      <div class="stat wolf"><b>93.1%</b><span>Чонын recall</span></div>
+      <div class="stat"><b>0.9%</b><span>False alarm</span></div>
+    </div>
+    <p class="note">5-fold group cross-validation, 3 өөр seed-ийн дундаж. Recall нь махчдын хэдэнд нь дохио өгснийг, false alarm нь аюулгүй зурагт худал дохио өгснийг хэлнэ.</p>
+  </section>
+
+  <section id="how" class="how">
+    <div>
+      <h2>Хэрхэн ажилладаг</h2>
+      <ol class="chain">
+        <li><b>Камер</b><span>Кадрын төв хэсгийг (ROI) тайрна</span></li>
+        <li><b>CNN</b><span>MobileNetV3-Small, ImageNet жин, сургахгүй</span></li>
+        <li><b>x</b><span>576 тоо, урт нь 1</span></li>
+        <li><b>z = W·x + b</b><span>Бидний сургадаг цорын ганц хэсэг</span></li>
+        <li><b>softmax</b><span>10 ангийн магадлал p</span></li>
+        <li><b>P(аюул) ≥ T</b><span>Дохио өгч, Excel-д бүртгэнэ</span></li>
+      </ol>
+    </div>
+    <div class="eq">
+      z<sub>k</sub> = w<sub>k</sub>·x + b<sub>k</sub>, k = 1…10<br>
+      p<sub>k</sub> = e<sup>z<sub>k</sub></sup> / Σ e<sup>z<sub>j</sub></sup><br>
+      P(аюул) ≥ <span class="t">T = 0.45</span> бол дохио<br>
+      s<sub>k</sub> = c<sub>k</sub>·x босгоос бага бол «Тодорхойгүй»
+    </div>
+  </section>
+
+  <section id="data">
+    <div class="data">
+      <div>
+        <h2>Dataset ба цэвэрлэгээ</h2>
+        <p>1958 зураг. Чонын 17 буруу зураг, баавгайн 76 хуулбарыг хассан (устгаагүй, тусад нь хадгалсан).
+           Бараг ижил зургууд (cos ≥ 0.97) train, test-ийн аль нэгэнд л ордог тул тоо хөөрөгдөхгүй.</p>
+      </div>
+      <ul class="bars" aria-label="Анги бүрийн зургийн тоо">
+        <li><span>Адуу</span><i style="width:80%"></i><em>201</em></li>
+        <li><span>Үхэр</span><i style="width:80%"></i><em>200</em></li>
+        <li><span>Хонь</span><i style="width:80%"></i><em>200</em></li>
+        <li><span>Ямаа</span><i style="width:80%"></i><em>200</em></li>
+        <li><span>Тэмээ</span><i style="width:80%"></i><em>200</em></li>
+        <li><span>Нохой</span><i style="width:80%"></i><em>200</em></li>
+        <li class="d"><span>Чоно</span><i style="width:73%"></i><em>183</em></li>
+        <li class="d"><span>Баавгай</span><i style="width:50%"></i><em>124</em></li>
+        <li class="d"><span>Ирвэс</span><i style="width:80%"></i><em>200</em></li>
+        <li class="o"><span>Тодорхойгүй</span><i style="width:100%"></i><em>250</em></li>
+      </ul>
+    </div>
+    <div class="figs">
+      <figure><img src="presentation/dataset_before_after.png" alt="Цэвэрлэгээний өмнө ба дараа"><figcaption>Зургийн тоо: 1801 → 1958</figcaption></figure>
+      <figure><img src="presentation/learning_curve.png" alt="Learning curve"><figcaption>Learning curve, 3 seed</figcaption></figure>
+      <figure><img src="presentation/confusion_matrix_mn.png" alt="Confusion matrix"><figcaption>Confusion matrix, нэг test (390 зураг)</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="limits" class="limits">
+    <div>
+      <h2>Хязгаарлалт</h2>
+      <ul>
+        <li>Нэг кадрт нэг амьтан, detection байхгүй.</li>
+        <li>Шөнийн зураг сургалтад ороогүй. Энэ хуудас шиг шөнө ажиллахын тулд хэт улаан туяаны камер хэрэгтэй.</li>
+        <li>Гепард, бар, панда зэргийг аюултай гэж андуурах нь бий.</li>
+        <li>Test-д чоно 36 л, нэг зураг 2.7 пункт.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Цаашдын ажил</h2>
+      <ul>
+        <li>Шөнийн болон хэт улаан туяаны зураг цуглуулах.</li>
+        <li>Видеон дээр кадр хооронд дундажлаж (EMA) худал дохиог бууруулах.</li>
+        <li>Чонын зургийг нэмж, бодит хотонд турших.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>Малчны хамгаалагч. Бүх тооцоо таны хөтөч дотор хийгдэнэ.</footer>
+</div>
+
+<script>
+  // Харагдах байдлын жишээ: T өөрчлөхөд шийдвэр шинэчлэгдэнэ.
+  const P = 0.12, t = document.getElementById("t");
+  t.addEventListener("input", () => {
+    const T = +t.value, bad = P >= T;
+    document.getElementById("tv").textContent = T.toFixed(2);
+    document.getElementById("u").style.left = (T * 100) + "%";
+    document.getElementById("state").textContent = bad ? "ДОХИО: махчин ойрхон" : "Аюулгүй, дохио өгөхгүй";
+    document.getElementById("state").classList.toggle("bad", bad);
+    document.getElementById("big").classList.toggle("bad", bad);
+  });
+</script>
+</body>
+</html>

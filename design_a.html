@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Малчны хамгаалагч — загвар A</title>
+<!-- Загвар A «Хадаг»: өдрийн тэнгэр, хадаг цэнхэр, уулын хэвтээ шугам. Зөвхөн харагдах байдал. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&family=Golos+Text:wght@400;500;600&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+  :root {
+    --blue: #1D3F73;      /* хадаг цэнхэр — үндсэн */
+    --sky: #DCE6F0;       /* тэнгэр */
+    --snow: #F6F8FB;      /* цасан цагаан — дэвсгэр */
+    --ochre: #B9771E;     /* шар хүрэн — босго, онцлох */
+    --ink: #172033;       /* текст */
+    --ink2: #4A5770;
+    --red: #B3261E;       /* аюул */
+    --green: #2F6B3F;     /* аюулгүй */
+    --line: #C9D4E1;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--snow); color: var(--ink);
+         font: 400 1.0625rem/1.6 "Golos Text", system-ui, sans-serif; }
+  h1, h2, h3, .num { font-family: "Alegreya", Georgia, serif; }
+  h2 { font-size: clamp(1.75rem, 3.2vw, 2.4rem); line-height: 1.15; margin: 0 0 .4em; font-weight: 700; color: var(--blue); }
+  h3 { font-size: 1.3rem; margin: 0 0 .3em; font-weight: 700; }
+  p { max-width: 66ch; }
+  a { color: var(--blue); }
+  :focus-visible { outline: 3px solid var(--ochre); outline-offset: 3px; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- Гарчиг + уулын шугам (хуудасны гол онцлог) ---------- */
+  header.hero { background: linear-gradient(var(--sky), var(--snow)); padding: 56px 0 0; text-align: center; }
+  .course { color: var(--ink2); font-size: .95rem; margin: 0 auto; }
+  h1 { font-size: clamp(2.8rem, 8vw, 6rem); line-height: .95; margin: .15em 0 .1em; color: var(--blue); font-weight: 800;
+       letter-spacing: -.01em; }
+  .lede { margin: 0 auto; color: var(--ink2); font-size: 1.15rem; }
+  .ridge { display: block; width: 100%; height: 120px; margin-top: 28px; }
+
+  /* ---------- Шууд турших ---------- */
+  section { padding: 64px 0; }
+  .demo { display: grid; grid-template-columns: 1.6fr 1fr; gap: 32px; align-items: start; }
+  .stage { aspect-ratio: 4 / 3; background: #E4EAF1; border: 1px solid var(--line); border-radius: 6px;
+           position: relative; display: grid; place-items: center; color: var(--ink2); }
+  .stage .roi { position: absolute; width: 52%; aspect-ratio: 1; border: 2px dashed var(--ochre); border-radius: 4px; }
+  .stage span { position: relative; font-size: .95rem; max-width: 44%; text-align: center; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  button { font: 600 1rem "Golos Text", sans-serif; padding: 11px 20px; border-radius: 4px; cursor: pointer;
+           border: 1.5px solid var(--blue); background: transparent; color: var(--blue); }
+  button.primary { background: var(--blue); color: #fff; }
+  button:hover { background: var(--sky); } button.primary:hover { background: #163259; }
+
+  .decision { border-left: 3px solid var(--blue); padding-left: 24px; }
+  .verdict { font-family: "Alegreya", serif; font-size: 2.6rem; font-weight: 800; line-height: 1; margin: 4px 0 2px; color: var(--green); }
+  .verdict.bad { color: var(--red); }
+  .sub { color: var(--ink2); font-size: .95rem; margin: 0 0 22px; }
+  /* P(аюул) нь тэнгэрийн хаяа шиг хэвтээ шугам, T нь шар тэмдэг */
+  .horizon { position: relative; height: 10px; background: var(--sky); border-radius: 5px; margin: 34px 0 10px; }
+  .horizon .fill { position: absolute; inset: 0 auto 0 0; background: var(--green); border-radius: 5px; }
+  .horizon .t { position: absolute; top: -26px; transform: translateX(-50%); font-size: .85rem; color: var(--ochre); font-weight: 600; }
+  .horizon .t::after { content: ""; position: absolute; left: 50%; top: 22px; width: 2px; height: 22px; background: var(--ochre); }
+  .scale { display: flex; justify-content: space-between; font-size: .85rem; color: var(--ink2); }
+  label.slider { display: flex; gap: 12px; align-items: center; margin: 18px 0 26px; font-size: .95rem; }
+  input[type=range] { flex: 1; accent-color: var(--ochre); }
+  .top3 { list-style: none; margin: 0; padding: 0; }
+  .top3 li { display: grid; grid-template-columns: 6.5em 1fr 3em; gap: 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .top3 i { display: block; height: 6px; background: var(--blue); border-radius: 3px; }
+  .top3 b { text-align: right; font-weight: 600; }
+
+  /* ---------- Гол тоо: картгүй, босоо зураасаар тусгаарласан ---------- */
+  .stats { background: var(--blue); color: #fff; }
+  .stats h2 { color: #fff; }
+  .stats .note { color: #BCCBE0; margin-top: 0; }
+  .figs4 { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 28px; }
+  .figs4 div { padding: 6px 24px; border-left: 1px solid rgba(255,255,255,.25); }
+  .figs4 div:first-child { border-left: 0; padding-left: 0; }
+  .num { font-size: clamp(2.6rem, 5vw, 4rem); font-weight: 800; line-height: 1; }
+  .num small { font-size: .45em; font-weight: 700; margin-left: 2px; }
+  .figs4 p { margin: 8px 0 0; color: #DCE6F0; }
+  .figs4 .wolf .num { color: #F2C46D; }
+
+  /* ---------- Хэрхэн ажилладаг ---------- */
+  ol.flow { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; counter-reset: s; }
+  ol.flow li { counter-increment: s; padding: 0 14px 0 0; position: relative; }
+  ol.flow li::before { content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+                       background: var(--snow); border: 1.5px solid var(--blue); color: var(--blue); font-weight: 600; position: relative; z-index: 1; }
+  ol.flow li::after { content: ""; position: absolute; top: 17px; left: 34px; right: 0; height: 1.5px; background: var(--line); }
+  ol.flow li:last-child::after { display: none; }
+  ol.flow b { display: block; margin-top: 12px; font-family: "Alegreya", serif; font-size: 1.2rem; }
+  ol.flow span { font-size: .93rem; color: var(--ink2); }
+  .formula { margin-top: 36px; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 22px 26px;
+             font-family: "Alegreya", serif; font-size: 1.25rem; line-height: 1.9; }
+  .formula em { color: var(--ochre); font-style: normal; font-weight: 700; }
+
+  /* ---------- Өгөгдөл ---------- */
+  .data { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  table { border-collapse: collapse; width: 100%; font-size: .97rem; }
+  td, th { text-align: left; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  td:last-child, th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.danger td:first-child { color: var(--red); font-weight: 600; }
+  figure { margin: 0; }
+  figure img { width: 100%; display: block; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  figcaption { font-size: .9rem; color: var(--ink2); margin-top: 8px; }
+  figure.wide { margin-top: 44px; max-width: 760px; }
+  .figrow { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 44px; }
+
+  /* ---------- Хязгаарлалт ---------- */
+  ul.plain { padding-left: 1.1em; margin: 0; } ul.plain li { margin: .45em 0; }
+  footer { padding: 32px 0 48px; color: var(--ink2); font-size: .9rem; border-top: 1px solid var(--line); }
+
+  @media (max-width: 860px) {
+    .demo, .split, .figrow { grid-template-columns: 1fr; }
+    .figs4 { grid-template-columns: 1fr 1fr; row-gap: 28px; }
+    .figs4 div:nth-child(3) { border-left: 0; padding-left: 0; }
+    ol.flow { grid-template-columns: 1fr; gap: 18px; }
+    ol.flow li { display: grid; grid-template-columns: 34px 1fr; column-gap: 14px; }
+    ol.flow li::after { display: none; }
+    ol.flow b { margin-top: 4px; } ol.flow span { grid-column: 2; }
+    .decision { border-left: 0; padding-left: 0; border-top: 3px solid var(--blue); padding-top: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="course">I.ETC320 Эрчим хүчний мэдээллийн систем ба хиймэл оюун ухаан — Erdene-Ochir</p>
+    <h1>Малчны хамгаалагч</h1>
+    <p class="lede">Камер мал, махчин хоёрыг ялгаж, чоно, баавгай, ирвэс ойртоход дохио өгнө.</p>
+  </div>
+  <!-- Уулын хэвтээ шугам -->
+  <svg class="ridge" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 96 L120 80 L210 88 L330 52 L420 70 L520 40 L610 66 L720 58 L820 30 L930 62 L1040 54 L1150 76 L1260 60 L1360 84 L1440 78 L1440 120 L0 120 Z" fill="#C9D4E1"/>
+    <path d="M0 108 L160 98 L300 104 L460 86 L640 100 L800 90 L980 102 L1180 92 L1440 104 L1440 120 L0 120 Z" fill="#F6F8FB"/>
+  </svg>
+</header>
+
+<main>
+  <section id="demo">
+    <div class="wrap demo">
+      <div>
+        <h2>Шууд турших</h2>
+        <div class="stage">
+          <div class="roi"></div>
+          <span>Камер асаагаагүй байна. Амьтныг шар хүрээнд оруулна уу.</span>
+        </div>
+        <div class="btns">
+          <button class="primary">Камер асаах</button>
+          <button>Зураг оруулах</button>
+          <button>Зогсоох</button>
+        </div>
+      </div>
+      <div class="decision">
+        <p class="sub">Шийдвэр</p>
+        <div class="verdict" id="verdict">Аюулгүй</div>
+        <p class="sub">Таамаг: Хонь, магадлал 82%</p>
+
+        <div class="horizon" aria-label="P(аюул) 12%, босго T 0.45">
+          <div class="fill" style="width:12%"></div>
+          <div class="t" id="tmark" style="left:45%">T</div>
+        </div>
+        <div class="scale"><span>P(аюул) = 0.12</span><span>1.0</span></div>
+
+        <label class="slider">Босго T <input type="range" id="t" min="0.05" max="0.95" step="0.05" value="0.45"> <b id="tv">0.45</b></label>
+
+        <h3>Хамгийн өндөр 3 магадлал</h3>
+        <ul class="top3">
+          <li><span>Хонь</span><i style="width:82%"></i><b>82%</b></li>
+          <li><span>Ямаа</span><i style="width:9%"></i><b>9%</b></li>
+          <li><span>Чоно</span><i style="width:5%;background:var(--red)"></i><b>5%</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats" id="stats">
+    <div class="wrap">
+      <h2>Гол тоо</h2>
+      <p class="note">5-fold group cross-validation, 3 өөр seed-ийн дундаж</p>
+      <div class="figs4">
+        <div><div class="num">89.2<small>%</small></div><p>Accuracy, 10 анги</p></div>
+        <div><div class="num">95.6<small>%</small></div><p>Аюултай recall: махчдын хэдэнд нь дохио өгсөн</p></div>
+        <div class="wolf"><div class="num">93.1<small>%</small></div><p>Чонын recall</p></div>
+        <div><div class="num">0.9<small>%</small></div><p>False alarm: аюулгүй зурагт худал дохио</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>Хэрхэн ажилладаг</h2>
+      <p>Бэлэн CNN зургийг 576 тоонд хувиргана. Бид зөвхөн сүүлийн шугаман давхаргыг сургадаг.</p>
+      <ol class="flow">
+        <li><b>Камер</b><span>Кадрын төв хэсэг (ROI)</span></li>
+        <li><b>CNN</b><span>MobileNetV3-Small, ImageNet жин, өөрчлөгдөхгүй</span></li>
+        <li><b>x</b><span>576 тоо, ‖x‖ = 1</span></li>
+        <li><b>z = W·x + b</b><span>W: 10 × 576, b: 10</span></li>
+        <li><b>softmax</b><span>10 магадлал p</span></li>
+        <li><b>P(аюул) ≥ T</b><span>Дохио + Excel бүртгэл</span></li>
+      </ol>
+      <div class="formula">
+        p<sub>k</sub> = e<sup>z<sub>k</sub></sup> / Σ<sub>j</sub> e<sup>z<sub>j</sub></sup><br>
+        P(аюул) = p<sub>чоно</sub> + p<sub>баавгай</sub> + p<sub>ирвэс</sub> ≥ <em>T = 0.45</em> бол дохио<br>
+        s<sub>k</sub> = c<sub>k</sub>·x босгоос бага бол «Тодорхойгүй»
+      </div>
+    </div>
+  </section>
+
+  <section class="data" id="data">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <h2>Dataset ба цэвэрлэгээ</h2>
+          <p>Нийт 1958 зураг. Буруу шошготой, давхардсан зургийг хассан ч устгаагүй, тусад нь хадгалсан.
+             Бараг ижил зургийг (cos ≥ 0.97) нэг бүлэг гэж үзэж, train, test-д зэрэг оруулаагүй.</p>
+          <p>Чоно −17 буруу зураг, баавгай −76 хуулбар.</p>
+        </div>
+        <table>
+          <thead><tr><th>Анги</th><th>Зураг</th></tr></thead>
+          <tbody>
+            <tr><td>Адуу</td><td>201</td></tr>
+            <tr><td>Үхэр, хонь, ямаа, тэмээ, нохой</td><td>200 тус бүр</td></tr>
+            <tr class="danger"><td>Чоно</td><td>183</td></tr>
+            <tr class="danger"><td>Баавгай</td><td>124</td></tr>
+            <tr class="danger"><td>Ирвэс</td><td>200</td></tr>
+            <tr><td>Тодорхойгүй (хүн, эд зүйл, муур, тахиа)</td><td>250</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="wide">
+        <img src="presentation/dataset_before_after.png" alt="Анги бүрийн зургийн тоо, цэвэрлэгээний өмнө ба дараа">
+        <figcaption>Анги бүрийн зургийн тоо: 1801 → 1958</figcaption>
+      </figure>
+      <div class="figrow">
+        <figure>
+          <img src="presentation/learning_curve.png" alt="Learning curve">
+          <figcaption>Learning curve: сургалтын өгөгдлийн 25, 50, 75, 100%, 3 seed</figcaption>
+        </figure>
+        <figure>
+          <img src="presentation/confusion_matrix_mn.png" alt="Confusion matrix">
+          <figcaption>Confusion matrix, нэг test (390 зураг). Мөр нь жинхэнэ анги, багана нь таамаг.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap split">
+      <div>
+        <h2>Хязгаарлалт</h2>
+        <ul class="plain">
+          <li>Нэг кадрт нэг амьтан таньдаг, detection байхгүй.</li>
+          <li>Шөнийн зураг сургалтад ороогүй.</li>
+          <li>Гепард, бар, панда зэрэг танихгүй амьтныг аюултай гэж андуурах нь бий.</li>
+          <li>Test-д чоно 36 л: нэг зураг 2.7 пункт тул CV дундажийг гол тоо болгосон.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Цаашдын ажил</h2>
+        <ul class="plain">
+          <li>Шөнийн болон хэт улаан туяаны камерын зураг нэмэх.</li>
+          <li>Видеон дээр кадр хооронд дундажлаж (EMA) дохиог тогтворжуулах.</li>
+          <li>Чонын зургийг нэмж, бодит малчны орчинд турших.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">Малчны хамгаалагч. Бүх тооцоо таны хөтөч дотор хийгдэнэ.</div></footer>
+
+<script>
+  // Зөвхөн харагдах байдлын жишээ: T гулсуурыг хөдөлгөхөд тэмдэг ба шийдвэр шинэчлэгдэнэ.
+  const P = 0.12, t = document.getElementById("t");
+  t.addEventListener("input", () => {
+    const T = +t.value, v = document.getElementById("verdict");
+    document.getElementById("tv").textContent = T.toFixed(2);
+    document.getElementById("tmark").style.left = (T * 100) + "%";
+    v.textContent = P >= T ? "Дохио: аюултай" : "Аюулгүй";
+    v.classList.toggle("bad", P >= T);
+  });
+</script>
+</body>
+</html>
