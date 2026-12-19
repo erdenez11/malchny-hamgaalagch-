@@ -2,6 +2,24 @@
 
 Шинэ өөрчлөлт хамгийн дээр бичигдэнэ.
 
+## 2026-12-19 — 1. Нэвтрэлт + Google Sheets backend (1-р шат): apps_script/
+- **Буцах цэг:** `git tag v1-before-auth` (локал). `index.html`, загвар, таних код (`predict`, `decideLabel`, детектор) ӨӨРЧЛӨГДӨӨГҮЙ.
+- **Шинэ файл:** `apps_script/Code.gs` — Apps Script Web App: `register`, `login` (токен), `logout`, `approve`/`block`,
+  `users` (admin, salt/hash-гүй — 2-р шатны "зөвшөөрөх" хэсэгт хэрэгтэй тул нэмсэн), `log`, `list`
+  (admin бүгд + камер/хэрэглэгчээр шүүх, user зөвхөн өөрийнх), `stats` (admin), `ping`. POST text/plain JSON (preflight-гүй).
+  Гараар ажиллуулах: `setupAdmin` (Script Properties-ийн ADMIN_PASSWORD → hash, өөрийг нь устгана), `checkSheets`, `selfTest`.
+- **Хэрэглэгчийн шийдвэр:** токен гулсах 6 цаг (CacheService, хүсэлт бүрт сунгана); hash = SHA-256 + salt × 1000 давталт;
+  илрүүлэлт бүрийг Logs-д.
+- **Хамгаалалт:** 5 буруу нууц үг → 10 мин түгжинэ; нэр `[үсэг тоо _]{3,20}`, жижиг үсгээр; бүх текст нүдэнд `'`-тэй
+  (томьёо болохгүй); хаагдсан хэрэглэгчийн хуучин токен шууд хүчингүй; admin нууц үг солиход (ADMIN_GEN) хуучин admin
+  токен хүчингүй; цагийг сервер тавина (Asia/Ulaanbaatar); Settings-ийн `REGISTER_OPEN` = FALSE бол бүртгэл хаалттай.
+- `apps_script/test_api.py` — бодит URL дээрх бүтэн тест (getpass, стандарт сан). `apps_script/GOOGLE_SETUP_MN.md` —
+  Google тал дээрх алхмууд, admin нууц үг солих арга, CORS шалгалт, түгээмэл асуудал.
+- **Шалгалт (Google-гүй, локал):** Code.gs-ийг хуурамч Sheet/Cache/Properties-тэй headless Edge дээр ажиллуулж
+  42 PASS / 0 FAIL (бүртгүүлэх → pending → approve → login → log → list/stats эрх → block → түгжих → нууц үг солих).
+  Hash-ийн алгоритм Python `hashlib`-тэй ижил гарсан. Edge дээр 1 hash ≈ 14 мс — **Apps Script дээрх хугацаа өөр байж
+  болно**, `selfTest`-ээр хэмжинэ (хэрэглэгч). Бодит Google дээр хараахан шалгаагүй.
+
 ## 2026-12-10 — 14. PPT 13-р слайдын notes: тэнцвэржүүлэлтийн дүгнэлт
 - Нэг өгүүлбэр нэмсэн (хэрэглэгчийн текст): тэнцвэржүүлэхэд аюултай recall 95.6 → 94.9% буурсан тул өмнөх хувилбарыг
   хадгалсан. Слайдын харагдах хэсэг өөрчлөгдөөгүй. `final-v1` хэвээр (хэрэглэгчийн шийдвэр).
