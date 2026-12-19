@@ -216,6 +216,27 @@
   dl.meta { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 0; }
   dl.meta dt { color: var(--ink2); } dl.meta dd { margin: 0; font-weight: 600; }
 
+  /* ================= Нэвтрэх дэлгэц, хэрэглэгч ================= */
+  .login { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 20px; background: var(--slate); overflow: auto; }
+  .login-card { width: min(400px, 100%); display: grid; gap: 14px; }
+  .lbrand { display: flex; gap: 12px; align-items: center; }
+  .lbrand b { display: block; font-size: 1.15rem; font-weight: 800; }
+  .login-card .seg { display: grid; grid-template-columns: 1fr 1fr; }
+  .fld { display: grid; gap: 4px; font-weight: 600; font-size: .9rem; }
+  .fld input, .toolbar select, .camname input { font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+  .lmsg { margin: 0; min-height: 1.5em; font-size: .9rem; display: flex; gap: 8px; align-items: center; }
+  .lmsg.ok { color: #0F6F6B; }
+  .spin { width: 16px; height: 16px; border: 2.5px solid var(--line); border-top-color: var(--oyu); border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+  .linklike { background: none; border: 0; padding: 0; color: var(--oyu); font-weight: 600; text-decoration: underline; }
+  .who { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; padding: 12px; border-top: 1px solid var(--slate2); font-size: .88rem; }
+  .who b { color: #fff; display: block; } .who small { color: #9DB0BB; }
+  .who button { margin-left: auto; background: var(--slate2); color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; }
+  .btn.sm { padding: 5px 10px; font-size: .85rem; }
+  .camname { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+  .camname input { width: 9.5em; padding: 7px 10px; }
+
   /* ================= Утас ================= */
   @media (max-width: 1100px) { ol.steps { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 860px) {
@@ -241,7 +262,29 @@
 </style>
 </head>
 <body>
-<div class="app">
+<!-- ================= Нэвтрэх дэлгэц (сайт нээгдэхэд) ================= -->
+<div class="login" id="login" hidden>
+  <form class="card login-card" id="loginForm" novalidate>
+    <div class="lbrand">
+      <div class="logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/></svg>
+      </div>
+      <div><b>Малчны хамгаалагч</b><span class="muted small" id="lTitle">Нэвтрэх</span></div>
+    </div>
+    <div class="seg" role="group" aria-label="Хэн нэвтрэх">
+      <button type="button" data-lrole="admin" aria-pressed="false">Admin</button>
+      <button type="button" data-lrole="user" aria-pressed="true">Хэрэглэгч</button>
+    </div>
+    <label class="fld" id="lUserF">Нэр <input id="lUser" autocomplete="username" maxlength="20" spellcheck="false" autocapitalize="off"></label>
+    <label class="fld">Нууц үг <input id="lPass" type="password" autocomplete="current-password" maxlength="64"></label>
+    <label class="fld" id="lPass2F" hidden>Нууц үг дахин <input id="lPass2" type="password" autocomplete="new-password" maxlength="64"></label>
+    <button class="btn primary" id="lGo" type="submit">Нэвтрэх</button>
+    <p class="lmsg" id="lMsg" role="status" aria-live="polite"><span class="spin" id="lSpin" hidden></span><span id="lMsgT"></span></p>
+    <p class="small muted" id="lSwitchP" style="margin:0"><span id="lSwitchQ">Шинэ хэрэглэгч үү?</span> <button type="button" class="linklike" id="lSwitch">Бүртгүүлэх</button></p>
+  </form>
+</div>
+
+<div class="app" id="app">
   <!-- ================= Зүүн цэс ================= -->
   <aside class="side" id="side">
     <div class="brand">
@@ -255,13 +298,15 @@
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     <nav class="menu" id="menu" aria-label="Үндсэн цэс">
-      <a href="#dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Самбар</a>
+      <a href="#dashboard" data-admin><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Самбар</a>
       <a href="#camera"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>Камер</a>
       <a href="#log"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg>Бүртгэл<span class="badge" id="badBadge" hidden>0</span></a>
-      <a href="#counts"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Тоолол</a>
-      <a href="#results"><svg viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg>Үр дүн</a>
-      <a href="#how"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h3M14 12h3"/></svg>Хэрхэн ажилладаг</a>
-      <a href="#about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Тухай</a>
+      <a href="#users" data-admin><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.8 3.1 2.5 3.5 5.2"/></svg>Хэрэглэгчид<span class="badge" id="userBadge" hidden>0</span></a>
+      <a href="#counts" data-admin><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Тоолол</a>
+      <a href="#results" data-admin><svg viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg>Үр дүн</a>
+      <a href="#how" data-admin><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h3M14 12h3"/></svg>Хэрхэн ажилладаг</a>
+      <a href="#about" data-admin><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Тухай</a>
+      <div class="who"><div><b id="whoName">—</b><small id="whoRole"></small></div><button type="button" id="btnLogout">Гарах</button></div>
     </nav>
   </aside>
 
@@ -311,8 +356,10 @@
             <button class="btn" id="btnStop" disabled>Зогсоох</button>
             <button class="btn" id="btnDet" aria-pressed="false" disabled>Детектор: ачаалж байна</button>
             <label class="btn">Зураг оруулах <input type="file" id="file" accept="image/*" hidden></label>
+            <label class="camname">Камерын нэр <input id="camName" maxlength="30" autocomplete="off"></label>
           </div>
           <p class="status" id="status"></p>
+          <p class="status qstat"></p>
         </div>
         <div>
           <div class="banner" id="banner" role="status"><b id="bannerT">—</b><span id="label">Камер асаах эсвэл зураг оруулна уу</span></div>
@@ -330,37 +377,50 @@
 
     <!-- ================= Бүртгэл ================= -->
     <section class="page" id="page-log" aria-labelledby="h-log">
-      <div class="head"><div><h1 id="h-log">Бүртгэл</h1><p>Камераар илэрсэн амьтан бүр энд мөр болж бичигдэнэ. Энэ хөтөчид хадгалагдана.</p></div></div>
+      <div class="head"><div><h1 id="h-log">Бүртгэл</h1><p id="logSub">Камераар илэрсэн амьтан бүр Google Sheet-ийн Logs хуудсанд мөр болж бичигдэнэ. Шинэ нь дээр.</p></div></div>
       <div class="toolbar">
         <div class="seg" role="group" aria-label="Шүүлтүүр">
           <button aria-pressed="true" data-f="all">Бүгд</button>
           <button aria-pressed="false" data-f="bad">Зөвхөн аюултай</button>
         </div>
+        <select id="fCam" aria-label="Камераар шүүх" data-admin hidden><option value="">Бүх камер</option></select>
+        <select id="fUser" aria-label="Хэрэглэгчээр шүүх" data-admin hidden><option value="">Бүх хэрэглэгч</option></select>
         <span class="muted" id="rowCount"></span>
         <span class="sp"></span>
+        <button class="btn" id="btnReload">Шинэчлэх</button>
         <button class="btn" id="btnCsv">Excel татах (CSV)</button>
-        <button class="btn" id="btnSheet" hidden>Google Sheet нээх</button>
-        <button class="btn danger" id="btnClear">Цэвэрлэх</button>
+        <button class="btn sheetbtn" hidden>Google Sheet нээх</button>
       </div>
       <div class="sheet">
         <table class="grid-t">
           <thead>
-            <tr class="letters"><th class="rn"></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr>
-            <tr class="names"><th class="rn"></th><th>Огноо</th><th>Цаг</th><th>Анги</th><th>Магадлал</th><th>P(аюул)</th><th>Дохио</th></tr>
+            <tr class="letters"><th class="rn"></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th></tr>
+            <tr class="names"><th class="rn"></th><th>Огноо</th><th>Цаг</th><th>Хэрэглэгч</th><th>Камер</th><th>Анги</th><th>Магадлал</th><th>P(аюул)</th><th>Дохио</th></tr>
           </thead>
           <tbody id="logBody"></tbody>
         </table>
       </div>
-      <p class="muted small" id="sheetStatus"></p>
+      <p class="muted small" id="logStatus"></p>
+      <p class="muted small qstat"></p>
+    </section>
+
+    <!-- ================= Хэрэглэгчид (зөвхөн admin) ================= -->
+    <section class="page" id="page-users" aria-labelledby="h-users">
+      <div class="head"><div><h1 id="h-users">Хэрэглэгчид</h1><p>Шинэ хэрэглэгч «Хүлээгдэж буй» төлөвтэй бүртгэгдэнэ. Зөвшөөрсний дараа л нэвтэрнэ. Хаасан хэрэглэгч шууд гарна.</p></div>
+        <div class="ctrl" style="margin:0"><button class="btn" id="btnUsers">Шинэчлэх</button><button class="btn sheetbtn" hidden>Google Sheet нээх</button></div></div>
+      <div class="sheet">
+        <table class="grid-t">
+          <thead><tr><th>Нэр</th><th>Төлөв</th><th>Бүртгүүлсэн</th><th>Сүүлд нэвтэрсэн</th><th>Үйлдэл</th></tr></thead>
+          <tbody id="userBody"></tbody>
+        </table>
+      </div>
+      <p class="muted small" id="usersMsg" role="status"></p>
     </section>
 
     <!-- ================= Тоолол ================= -->
     <section class="page" id="page-counts" aria-labelledby="h-cnt">
-      <div class="head"><div><h1 id="h-cnt">Тоолол</h1><p id="cntSub">Бүртгэлээс анги бүрээр тоолсон.</p></div>
-        <div class="seg" role="group" aria-label="Хугацаа">
-          <button aria-pressed="true" data-p="today">Өнөөдөр</button>
-          <button aria-pressed="false" data-p="all">Бүх бүртгэл</button>
-        </div></div>
+      <div class="head"><div><h1 id="h-cnt">Тоолол</h1><p id="cntSub">Google Sheet-ийн бүх бүртгэлээс анги бүрээр тоолсон.</p></div>
+        <button class="btn" id="btnStats">Шинэчлэх</button></div>
       <div class="grid g3 keep3">
         <div class="card gtile"><span class="sw" style="background:var(--oyu)"></span><div><div class="v" id="gSafe">0</div><div class="muted">Аюулгүй</div></div></div>
         <div class="card gtile"><span class="sw" style="background:var(--shur)"></span><div><div class="v" id="gBad">0</div><div class="muted">Аюултай</div></div></div>
@@ -370,6 +430,20 @@
         <h2>Анги бүрийн илрүүлэлт</h2>
         <div class="legend"><span><i style="background:var(--oyu)"></i>Аюулгүй</span><span><i style="background:var(--shur)"></i>Аюултай</span></div>
         <div class="chart" id="chart"></div>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card">
+          <h2>Камер бүрийн сүүлийн төлөв</h2>
+          <div class="sheet" style="max-height:none"><table class="grid-t" style="min-width:0">
+            <thead><tr><th>Камер</th><th>Хэрэглэгч</th><th>Сүүлийн анги</th><th>P(аюул)</th><th>Мөр</th><th>Сүүлд харсан</th></tr></thead>
+            <tbody id="camBody"></tbody></table></div>
+        </div>
+        <div class="card">
+          <h2>Хэрэглэгч бүрийн илрүүлэлт</h2>
+          <div class="sheet" style="max-height:none"><table class="grid-t" style="min-width:0">
+            <thead><tr><th>Хэрэглэгч</th><th>Мөр</th></tr></thead>
+            <tbody id="userCntBody"></tbody></table></div>
+        </div>
       </div>
     </section>
 
@@ -438,7 +512,7 @@
             <dt>Гүйцэтгэсэн</dt><dd>Erdene-Ochir</dd>
             <dt>Загвар</dt><dd>MobileNetV3-Small + Logistic Regression</dd>
             <dt>Dataset</dt><dd>1958 зураг, 10 анги</dd>
-            <dt>Өгөгдөл</dt><dd>Бүх тооцоо, бүртгэл таны хөтөч дотор</dd>
+            <dt>Өгөгдөл</dt><dd>Таних тооцоо таны хөтөч дотор; бүртгэл Google Sheet-д (нэвтэрсэн хэрэглэгчийнх)</dd>
           </dl>
         </div>
         <div class="card">
@@ -481,13 +555,22 @@ const UNKNOWN_P = 0.5;     // max p үүнээс бага бол "Тодорхо
 const CONFIRM_N = 3;       // ижил анги дараалан хэдэн удаа гарч байж тоологдох
 const COOLDOWN = 3000;     // ижил ангийг дахин тоолохгүй хугацаа (мс)
 const HYSTERESIS = 0.05;   // дохио унтрах босго = T − 0.05
-// ---- Google Sheets (Code.gs-ийг Web App болгон Deploy хийгээд энд бичнэ) ----
-const SHEETS_URL = "";      // жишээ: "https://script.google.com/macros/s/XXXX/exec"
-const SHEETS_TOKEN = "";    // Code.gs-ийн API_TOKEN-тэй ЯГ ижил
-const SHEET_VIEW_URL = "";  // Google Sheet-ийн холбоос (Share -> Anyone with the link -> Viewer)
-// ---- Бүртгэл (хөтөчийн localStorage) ----
-const LOG_KEY = "malchny_log_v1";   // localStorage-ийн түлхүүр
-const LOG_MAX = 5000;               // хамгийн ихдээ хэдэн мөр хадгалах (хуучин нь хасагдана)
+// ---- Сервер: Google Apps Script Web App (apps_script/Code.gs), нэвтрэлт + бүртгэл ----
+const API_URL = "https://script.google.com/macros/s/AKfycbzhRGo22-kx6DCL2v0RczOzavIC2lnIpi4GaG60x-15WAJ5nTfqSWT2ZDN65lzXdUA5/exec";
+const SHEET_VIEW_URL = "";  // Google Sheet-ийн холбоос (admin л нээнэ). Sheet-ийг Share ХИЙХГҮЙ — admin өөрийн Google данстай нээнэ
+const SESSION_KEY = "malchny_session_v1";  // localStorage: {token, role, username, lastOk}
+const QUEUE_KEY = "malchny_queue_v1";      // localStorage: серверт хараахан илгээгээгүй илрүүлэлт
+const CAMERA_KEY = "malchny_camera_v1";    // localStorage: камерын нэр
+const QUEUE_MAX = 500;                     // дараалалд хамгийн ихдээ (хуучин нь хасагдана)
+const RETRY_MS = 15000;                    // илгээж чадаагүй бол хэдэн мс тутам дахин оролдох
+const TOKEN_TTL_MS = 6 * 3600 * 1000;      // Code.gs TOKEN_TTL: сүүлийн амжилттай хүсэлтээс хойш 6 цаг
+const LIST_LIMIT = 500;                    // Code.gs LIST_MAX
+const NAME_RE = /^[\p{L}\p{N}_]{3,20}$/u;  // Code.gs NAME_RE (сервер дахин шалгана)
+const CLASS_MN = { horse: "Адуу", cattle: "Үхэр", sheep: "Хонь", goat: "Ямаа", camel: "Тэмээ", dog: "Нохой",
+  wolf: "Чоно", bear: "Баавгай", snow_leopard: "Ирвэс", other: "Тодорхойгүй" };   // Code.gs CLASS_MN (Sheet-д Монголоор)
+const DANGER_MN = new Set(["Чоно", "Баавгай", "Ирвэс"]);
+const AUTH_ERR = /Нэвтрэх хугацаа дууссан|Admin нууц үг солигдсон|хэрэглэгч хаагдсан/;   // → нэвтрэх дэлгэц рүү
+const DROP_ERR = /Камерын нэр|Үл мэдэх анги|Магадлал/;   // дахин илгээгээд ч засагдахгүй → дарааллаас хасна
 const ORDER = ["horse", "cattle", "sheep", "goat", "camel", "dog", "wolf", "bear", "snow_leopard"];  // Тооллын дараалал
 // ---- Детектор (COCO-SSD; live_det.py-тэй ижил санаа: детектор = ХААНА, манай CNN → LR = ЮУ) ----
 const DET_SCORE = 0.3;     // COCO-SSD итгэл үүнээс бага хүрээг хаяна (live_det.py DET_SCORE)
@@ -515,7 +598,7 @@ const canvas = document.createElement("canvas");
 canvas.width = canvas.height = 224;
 const ctx = canvas.getContext("2d", { willReadFrequently: true });
 let session = null, LR = null, T = 0.5, stream = null, timer = null, busy = false;
-let hist = [], recent = [], alarm = false, lastSeen = {}, log = loadLog(), audio = null;
+let hist = [], recent = [], alarm = false, lastSeen = {}, audio = null;
 
 // ---- Томьёо ----
 /** z_k = w_k · x + b_k */
@@ -584,41 +667,94 @@ function show(p, x) {
   return { name, k, pd };
 }
 
-let sentOk = 0;
-/** Илрүүлэлтийг Google Sheets руу илгээнэ: вэб -> GET -> Apps Script doGet -> appendRow */
-function sendToSheet(cls, prob, pd, reason) {
-  if (!SHEETS_URL) return;
-  const q = new URLSearchParams({ token: SHEETS_TOKEN, animal: cls,
-    prob: (100 * prob).toFixed(1), pd: (100 * pd).toFixed(1), reason });
-  fetch(`${SHEETS_URL}?${q}`, { mode: "no-cors" })        // хариуг уншихгүй (CORS), зөвхөн илгээнэ
-    .then(() => { sentOk++; $("sheetStatus").textContent = `Google Sheets: ${sentOk} мөр илгээсэн ✓`; })
-    .catch(e => { $("sheetStatus").innerHTML = `<span class="err">Google Sheets руу илгээж чадсангүй: ${e.message}</span>`; });
-}
-
-// ---- Бүртгэл: localStorage-д хадгалах ----
-/** Хадгалсан бүртгэлийг уншина (эвдэрсэн бол хоосон) */
-function loadLog() {
-  try { const a = JSON.parse(localStorage.getItem(LOG_KEY) || "[]"); return Array.isArray(a) ? a : []; }
-  catch { return []; }
-}
-function saveLog() {
-  if (log.length > LOG_MAX) log = log.slice(-LOG_MAX);
-  try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); }
-  catch (e) { $("status").innerHTML = `<span class="err">Бүртгэл хадгалж чадсангүй: ${e.message}</span>`; }
-}
+// ======================= Сервер, нэвтрэлт, илгээх дараалал =======================
+/** Серверээс ирсэн текстийг HTML-д оруулахаас өмнө escape хийнэ (XSS: "<script>" → текст болж харагдана) */
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (v) => (Number.isFinite(+v) ? +v : 0);
+const clamp01 = (v) => Math.round(Math.min(1, Math.max(0, v)) * 1e4) / 1e4;   // Code.gs percent(): 0–1 л зөвшөөрнө
+function loadJson(key, def) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? def; } catch { return def; } }
+function saveJson(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* дүүрсэн — дараалал санах ойд үлдэнэ */ } }
 const pad = (n) => String(n).padStart(2, "0");
 /** Огноо: орон нутгийн цагаар YYYY-MM-DD */
 const dateStr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const timeStr = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 
-/** Нэг илрүүлэлтийг бүртгэлд нэмнэ (зөвхөн камераас, tick() дуудна) */
-function addLog(cls, prob, pd, reason = "камер") {
-  sendToSheet(cls, prob, pd, reason);
-  const now = new Date(), i = LR.classes.indexOf(cls);
-  log.push({ date: dateStr(now), time: timeStr(now), cls, mn: LR.mn[i], prob, pd,
-             zone: LR.danger[i] ? "Аюултай" : "Аюулгүй", alarm, reason });
-  saveLog();
-  renderAll();
+let sess = loadJson(SESSION_KEY, null);         // {token, role: "admin"|"user", username, lastOk}
+const isAdmin = () => !!sess && sess.role === "admin";
+
+/**
+ * Сервер рүү нэг хүсэлт: POST text/plain JSON (CORS preflight-гүй) → {ok: true, ...}.
+ * Алдаа: e.server = сервер хариулсан (e.message = Монгол тайлбар), үгүй бол сүлжээний алдаа.
+ * Токены хугацаа дууссан бол нэвтрэх дэлгэц рүү буцаана.
+ */
+async function api(action, data = {}, auth = true) {
+  const body = { action, ...data };
+  if (auth) body.token = sess ? sess.token : "";
+  const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error(`Сервер ${res.status}`);
+  const j = await res.json();
+  if (!j.ok) {
+    const e = new Error(String(j.error || "Үл мэдэх алдаа"));
+    e.server = true;
+    if (auth && AUTH_ERR.test(e.message)) { e.auth = true; if (sess) endSession(e.message); }
+    throw e;
+  }
+  if (auth && sess) { sess.lastOk = Date.now(); saveJson(SESSION_KEY, sess); }
+  return j;
+}
+
+// ---- Илгээх дараалал: илрүүлэлт → localStorage → арын горимд сервер рүү (камер хүлээхгүй) ----
+let queue = loadJson(QUEUE_KEY, []), sending = false, sentN = 0;
+if (!Array.isArray(queue)) queue = [];
+
+function queueInfo(err = "") {
+  const mine = sess ? queue.filter(q => q.u === sess.username).length : 0;
+  const t = `Google Sheet: энэ удаад ${sentN} мөр илгээсэн` + (mine ? `, ${mine} дараалалд хүлээж байна` : "") + (err ? ` · ${err}` : "");
+  document.querySelectorAll(".qstat").forEach(el => { el.textContent = t; el.classList.toggle("err", !!err); });
+}
+
+/** Дарааллыг нэг нэгээр илгээнэ. Сүлжээ/сервер завгүй → зогсоод RETRY_MS-ийн дараа дахин. */
+async function flushQueue() {
+  if (sending || !sess) return;
+  sending = true;
+  try {
+    while (sess) {
+      const q = queue.find(v => v.u === sess.username);   // өөр хэрэглэгчийнхийг түүний нэрээр л илгээнэ
+      if (!q) break;
+      try {
+        await api("log", { camera: q.camera, cls: q.cls, prob: q.prob, pd: q.pd, alarm: q.alarm });
+        sentN++; addLocalRow(q);
+        queueInfo();
+      } catch (e) {
+        if (e.auth) return;                                               // нэвтрэх дэлгэц; дараалал хадгалагдана
+        if (!(e.server && DROP_ERR.test(e.message))) {                    // сүлжээ, сервер завгүй → дараа
+          queueInfo(e.server ? e.message : "сүлжээ алга, дахин оролдоно");
+          return;
+        }
+        queueInfo(`1 мөр хасагдсан: ${e.message}`);
+      }
+      queue = queue.filter(v => v !== q);
+      saveJson(QUEUE_KEY, queue);
+    }
+  } finally { sending = false; }
+}
+
+/** Нэг илрүүлэлтийг бүртгэлд нэмнэ (зөвхөн камераас, tick() дуудна): дараалалд хийгээд шууд буцна */
+function addLog(cls, prob, pd) {
+  if (!sess) return;
+  const now = new Date();
+  queue.push({ u: sess.username, camera: cameraName(), cls, prob: clamp01(prob), pd: clamp01(pd), alarm: alarm === true,
+               at: `${dateStr(now)} ${timeStr(now)}` });
+  if (queue.length > QUEUE_MAX) queue = queue.slice(-QUEUE_MAX);
+  saveJson(QUEUE_KEY, queue);
+  queueInfo();
+  flushQueue();                                   // await хийхгүй — камерын давталт үргэлжилнэ
+}
+
+/** Камерын нэр (Code.gs: 1–30 тэмдэгт) */
+function cameraName() {
+  const v = $("camName").value.trim().slice(0, 30);
+  return v || "Камер-1";
 }
 
 function beep() {
@@ -853,8 +989,13 @@ $("tslider").oninput = (e) => {
 };
 
 // ======================= Хуудас солих (#hash) =======================
-const PAGES = ["dashboard", "camera", "log", "counts", "results", "how", "about"];
-const currentPage = () => PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "dashboard";
+// Admin бүх хуудас; хэрэглэгч зөвхөн Камер + өөрийн бүртгэл (жинхэнэ хамгаалалт серверт: list/stats/users)
+const PAGES_ADMIN = ["dashboard", "camera", "log", "users", "counts", "results", "how", "about"];
+const PAGES_USER = ["camera", "log"];
+const currentPage = () => {
+  const h = location.hash.slice(1), ok = isAdmin() ? PAGES_ADMIN : PAGES_USER;
+  return ok.includes(h) ? h : ok[0];
+};
 function route() {
   const name = currentPage();
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + name));
@@ -872,22 +1013,92 @@ $("menuBtn").onclick = () => {
   $("menuBtn").setAttribute("aria-expanded", String(open));
 };
 
-// ======================= Самбар =======================
-const isToday = (r) => r.date === dateStr(new Date());
-function tag(r) {
-  return r.zone === "Аюултай" ? `<span class="tag bad">Аюултай</span>` : `<span class="tag safe">Аюулгүй</span>`;
+// ======================= Серверийн өгөгдөл =======================
+// Мөр (Code.gs list): {date, time, user, camera, cls (Монгол нэр), prob (%), pd (%), alarm}
+let dashRows = [], logRows = [], stats = null, users = [], listSeq = 0;
+const normRow = (v) => ({ date: String(v.date ?? ""), time: String(v.time ?? ""), user: String(v.user ?? ""),
+  camera: String(v.camera ?? ""), cls: String(v.cls ?? ""), prob: num(v.prob), pd: num(v.pd), alarm: v.alarm === true });
+const isBad = (r) => DANGER_MN.has(r.cls);
+
+/** Амжилттай илгээсэн мөрийг дахин татахгүйгээр хүснэгтийн эхэнд нэмнэ (цаг = илэрсэн мөч, Sheet-д = хүлээн авсан мөч) */
+function addLocalRow(q) {
+  const [date, time] = q.at.split(" ");
+  const r = { date, time, user: q.u, camera: q.camera, cls: CLASS_MN[q.cls] || q.cls,
+              prob: Math.round(q.prob * 1000) / 10, pd: Math.round(q.pd * 1000) / 10, alarm: q.alarm };
+  dashRows = [r, ...dashRows].slice(0, LIST_LIMIT);
+  if ((!$("fCam").value || $("fCam").value === r.camera) && (!$("fUser").value || $("fUser").value === r.user))
+    logRows = [r, ...logRows].slice(0, LIST_LIMIT);
+  renderAll();
+}
+
+/** Бүртгэл татах: admin бүгдийг (камер, хэрэглэгчээр шүүнэ), хэрэглэгч сервер дээрээ зөвхөн өөрийнхийг авна */
+async function loadList() {
+  const seq = ++listSeq, camera = $("fCam").value, user = $("fUser").value;
+  $("logStatus").textContent = "Ачаалж байна…";
+  try {
+    const r = await api("list", { camera, user, limit: LIST_LIMIT });
+    if (seq !== listSeq) return;                            // шүүлтүүр дахин солигдсон — хуучин хариуг хаяна
+    logRows = (r.rows || []).map(normRow);
+    if (!camera && !user) dashRows = logRows;
+    $("logStatus").textContent = `Серверээс ${logRows.length} мөр (шинэ нь дээр, хамгийн ихдээ ${LIST_LIMIT}).`;
+  } catch (e) {
+    if (!e.auth) $("logStatus").textContent = `Бүртгэл татаж чадсангүй: ${e.message}`;
+  }
+  renderAll();
+}
+
+/** Тоолол (admin): анги/камер/хэрэглэгч бүрийн тоо → мөн шүүлтүүрийн сонголтууд */
+async function loadStats() {
+  $("cntSub").textContent = "Ачаалж байна…";
+  try {
+    const r = await api("stats");
+    stats = { total: num(r.total), alarms: num(r.alarms), byClass: r.byClass || {}, byCamera: r.byCamera || {},
+              byUser: r.byUser || {}, cameras: Array.isArray(r.cameras) ? r.cameras : [] };
+    fillSelect($("fCam"), Object.keys(stats.byCamera), "Бүх камер");
+    fillSelect($("fUser"), Object.keys(stats.byUser), "Бүх хэрэглэгч");
+  } catch (e) {
+    if (!e.auth) $("cntSub").textContent = `Тоолол татаж чадсангүй: ${e.message}`;
+    return;
+  }
+  renderCounts();
+}
+function fillSelect(sel, values, all) {
+  const cur = sel.value;
+  sel.innerHTML = `<option value="">${esc(all)}</option>` +
+    values.map(String).sort().map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  sel.value = values.map(String).includes(cur) ? cur : "";
+}
+
+/** Хэрэглэгчдийн жагсаалт (admin) */
+async function loadUsers() {
+  $("usersMsg").textContent = "Ачаалж байна…";
+  try {
+    const r = await api("users");
+    users = (r.users || []).map(u => ({ username: String(u.username ?? ""), status: String(u.status ?? ""),
+                                        created: String(u.created ?? ""), last_login: String(u.last_login ?? "") }));
+    $("usersMsg").textContent = `${users.length} хэрэглэгч.`;
+  } catch (e) {
+    if (!e.auth) $("usersMsg").textContent = `Жагсаалт татаж чадсангүй: ${e.message}`;
+  }
+  renderUsers();
+}
+
+// ======================= Самбар (admin) =======================
+function zoneTag(r) {
+  return isBad(r) ? `<span class="tag bad">Аюултай</span>` : `<span class="tag safe">Аюулгүй</span>`;
 }
 function renderDashboard() {
-  const today = log.filter(isToday), alarms = today.filter(r => r.alarm), lastAlarm = log.filter(r => r.alarm).pop();
-  $("today").textContent = `Өнөөдөр, ${dateStr(new Date())}`;
+  const t = dateStr(new Date()), today = dashRows.filter(r => r.date === t);
+  const alarms = today.filter(r => r.alarm), lastAlarm = dashRows.find(r => r.alarm);   // мөр: шинэ нь эхэнд
+  $("today").textContent = `Өнөөдөр, ${t} · бүх камер`;
   $("tToday").textContent = today.length;
   $("tBad").textContent = alarms.length;
   $("lastTile").classList.toggle("alarm", !!lastAlarm);
-  $("tLast").textContent = lastAlarm ? `${lastAlarm.mn}, ${lastAlarm.time.slice(0, 5)}` : "Дохио алга";
-  $("tLastP").textContent = lastAlarm ? `${isToday(lastAlarm) ? "Өнөөдөр" : lastAlarm.date}, P(аюул) = ${lastAlarm.pd.toFixed(2)}` : "";
+  $("tLast").textContent = lastAlarm ? `${lastAlarm.cls}, ${lastAlarm.time.slice(0, 5)}` : "Дохио алга";
+  $("tLastP").textContent = lastAlarm ? `${lastAlarm.date === t ? "Өнөөдөр" : lastAlarm.date} · ${lastAlarm.camera} · P(аюул) = ${(lastAlarm.pd / 100).toFixed(2)}` : "";
   $("badBadge").textContent = alarms.length; $("badBadge").hidden = !alarms.length;
-  $("recent").innerHTML = log.slice(-6).reverse().map(r =>
-    `<li><time>${isToday(r) ? r.time.slice(0, 5) : r.date.slice(5)}</time><span>${r.mn}</span>${tag(r)}</li>`).join("")
+  $("recent").innerHTML = dashRows.slice(0, 6).map(r =>
+    `<li><time>${esc(r.date === t ? r.time.slice(0, 5) : r.date.slice(5))}</time><span>${esc(r.cls)} <span class="muted small">· ${esc(r.camera)}</span></span>${zoneTag(r)}</li>`).join("")
     || `<li class="none">Илрүүлэлт алга. Камер асаахад энд харагдана.</li>`;
   const hrs = Array.from({ length: 24 }, (_, h) => {
     const rows = today.filter(r => +r.time.slice(0, 2) === h);
@@ -901,62 +1112,182 @@ function renderDashboard() {
 // ======================= Бүртгэл =======================
 let filter = "all";
 function renderLog() {
-  const rows = log.map((r, i) => ({ ...r, n: i + 1 })).filter(r => filter === "all" || r.alarm);
+  const rows = logRows.filter(r => filter === "all" || r.alarm);
   $("rowCount").textContent = `${rows.length} мөр`;
-  $("logBody").innerHTML = rows.length ? rows.reverse().map(r => `<tr class="${r.alarm ? "bad" : ""}"><td class="rn">${r.n}</td><td>${r.date}</td><td>${r.time}</td>
-      <td>${r.mn} <span class="muted">(${r.cls})</span></td><td class="num">${(100 * r.prob).toFixed(0)}%</td><td class="num">${r.pd.toFixed(2)}</td>
+  $("logBody").innerHTML = rows.length ? rows.map((r, i) => `<tr class="${r.alarm ? "bad" : ""}"><td class="rn">${i + 1}</td><td>${esc(r.date)}</td><td>${esc(r.time)}</td>
+      <td>${esc(r.user)}</td><td>${esc(r.camera)}</td><td>${esc(r.cls)}</td><td class="num">${r.prob.toFixed(0)}%</td><td class="num">${(r.pd / 100).toFixed(2)}</td>
       <td>${r.alarm ? `<span class="tag bad">Тийм</span>` : `<span class="muted">Үгүй</span>`}</td></tr>`).join("")
-    : `<tr><td colspan="7" class="empty">${log.length ? "Аюултай дохио алга." : "Бүртгэл хоосон. Камер асаахад илрүүлэлт энд бичигдэнэ."}</td></tr>`;
+    : `<tr><td colspan="9" class="empty">${logRows.length ? "Аюултай дохио алга." : "Бүртгэл хоосон. Камер асаахад илрүүлэлт энд бичигдэнэ."}</td></tr>`;
 }
 document.querySelectorAll("#page-log .seg button").forEach(b => b.onclick = () => {
   filter = b.dataset.f;
   document.querySelectorAll("#page-log .seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
   renderLog();
 });
-/** CSV: UTF-8 BOM (﻿) — Excel Монгол үсгийг зөв уншина; таслалтай утгыг хашилтад */
+$("fCam").onchange = $("fUser").onchange = loadList;
+$("btnReload").onclick = () => { loadList(); if (isAdmin()) loadStats(); };
+/** CSV: UTF-8 BOM (﻿) — Excel Монгол үсгийг зөв уншина; = + - @-ээр эхэлсэн утга томьёо болохгүй (') */
 $("btnCsv").onclick = () => {
-  if (!log.length) { alert("Бүртгэл хоосон байна."); return; }
-  const q = (v) => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v;
-  const rows = [["Огноо", "Цаг", "Анги", "Монгол нэр", "Магадлал %", "P(аюул) %", "Бүс", "Дохио"],
-    ...log.map(r => [r.date, r.time, r.cls, r.mn, (100 * r.prob).toFixed(1), (100 * r.pd).toFixed(1), r.zone, r.alarm ? "Тийм" : "Үгүй"])];
+  if (!logRows.length) { alert("Бүртгэл хоосон байна."); return; }
+  const q = (v) => { let s = String(v); if (/^[=+\-@]/.test(s)) s = "'" + s;
+                     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const rows = [["Огноо", "Цаг", "Хэрэглэгч", "Камер", "Анги", "Магадлал %", "P(аюул) %", "Бүс", "Дохио"],
+    ...logRows.map(r => [r.date, r.time, r.user, r.camera, r.cls, r.prob.toFixed(1), r.pd.toFixed(1), isBad(r) ? "Аюултай" : "Аюулгүй", r.alarm ? "Тийм" : "Үгүй"])];
   const blob = new Blob(["﻿" + rows.map(r => r.map(q).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `burtgel_${dateStr(new Date())}.csv`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
-$("btnClear").onclick = () => {
-  if (!log.length) return;
-  if (!confirm(`Бүртгэлийн ${log.length} мөрийг устгах уу? Буцаах боломжгүй. Хэрэгтэй бол эхлээд CSV татна уу.`)) return;
-  log = []; saveLog(); renderAll();
-};
 
-// ======================= Тоолол =======================
-let period = "today";
+// ======================= Хэрэглэгчид (admin) =======================
+const ST_MN = { pending: ["Хүлээгдэж буй", "unk"], approved: ["Зөвшөөрсөн", "safe"], blocked: ["Хаагдсан", "bad"] };
+function renderUsers() {
+  const pend = users.filter(u => u.status === "pending").length;
+  $("userBadge").textContent = pend; $("userBadge").hidden = !pend;
+  $("userBody").innerHTML = users.length ? users.map(u => {
+    const [t, c] = ST_MN[u.status] || [u.status, "unk"], n = esc(u.username);
+    return `<tr><td><b>${n}</b></td><td><span class="tag ${c}">${esc(t)}</span></td><td>${esc(u.created)}</td><td>${esc(u.last_login) || "—"}</td><td>` +
+      (u.status !== "approved" ? `<button class="btn primary sm" data-act="approve" data-u="${n}">Зөвшөөрөх</button> ` : "") +
+      (u.status !== "blocked" ? `<button class="btn danger sm" data-act="block" data-u="${n}">Хаах</button>` : "") + `</td></tr>`;
+  }).join("") : `<tr><td colspan="5" class="empty">Бүртгүүлсэн хэрэглэгч алга.</td></tr>`;
+}
+$("userBody").onclick = async (ev) => {
+  const b = ev.target.closest("button[data-act]");
+  if (!b) return;
+  const u = b.dataset.u, act = b.dataset.act;
+  if (act === "block" && !confirm(`«${u}»-г хаах уу? Тэр шууд гарч, дахин нэвтэрч чадахгүй.`)) return;
+  b.disabled = true; b.textContent = "Шалгаж байна…";
+  try {
+    const r = await api(act, { username: u });
+    const x = users.find(v => v.username === u);
+    if (x) x.status = String(r.status);
+    $("usersMsg").textContent = `${u}: ${(ST_MN[r.status] || [r.status])[0]}`;
+  } catch (e) {
+    if (!e.auth) $("usersMsg").textContent = `Алдаа (${u}): ${e.message}`;
+  }
+  renderUsers();
+};
+$("btnUsers").onclick = loadUsers;
+
+// ======================= Тоолол (admin, серверийн stats) =======================
 function renderCounts() {
-  const rows = period === "today" ? log.filter(isToday) : log;
-  const animals = LR ? LR.classes.map((c, i) => ({ c, mn: LR.mn[i], bad: LR.danger[i] })).filter(a => a.c !== "other")
-    .sort((a, b) => (ORDER.indexOf(a.c) + 99 * (ORDER.indexOf(a.c) < 0)) - (ORDER.indexOf(b.c) + 99 * (ORDER.indexOf(b.c) < 0))) : [];
-  const cnt = Object.fromEntries(animals.map(a => [a.c, 0]));
-  rows.forEach(r => { if (r.cls in cnt) cnt[r.cls]++; });
-  $("gSafe").textContent = rows.filter(r => r.zone !== "Аюултай").length;
-  $("gBad").textContent = rows.filter(r => r.zone === "Аюултай").length;
-  $("cntSub").textContent = `${period === "today" ? "Өнөөдрийн" : "Бүх"} бүртгэлээс анги бүрээр тоолсон (${rows.length} мөр).`;
-  if (!animals.length) { $("chart").innerHTML = `<p class="muted">Загвар ачаалагдсаны дараа харагдана.</p>`; return; }
-  const max = 1.12 * Math.max(1, ...Object.values(cnt)), total = Math.max(1, rows.length);
+  if (!stats) { $("chart").innerHTML = `<p class="muted">Серверээс ачаалагдаагүй байна.</p>`; $("camBody").innerHTML = $("userCntBody").innerHTML = ""; return; }
+  const cnt = (mn) => num(stats.byClass[mn]);
+  const animals = ORDER.map(c => ({ mn: CLASS_MN[c], bad: DANGER_MN.has(CLASS_MN[c]) }));
+  $("gSafe").textContent = animals.filter(a => !a.bad).reduce((s, a) => s + cnt(a.mn), 0);
+  $("gBad").textContent = animals.filter(a => a.bad).reduce((s, a) => s + cnt(a.mn), 0);
+  $("cntSub").textContent = `Google Sheet-ийн бүх бүртгэлээс: ${stats.total} мөр, ${stats.alarms} дохио.`;
+  const max = 1.12 * Math.max(1, ...animals.map(a => cnt(a.mn))), total = Math.max(1, stats.total);
   let html = "";
   for (const bad of [false, true]) {
     html += `<div class="grp">${bad ? "Аюултай" : "Аюулгүй"}</div>`;
     animals.filter(a => a.bad === bad).forEach(a => {
-      html += `<div class="row" data-tip="${a.mn}: ${cnt[a.c]} илрүүлэлт, нийтийн ${(100 * cnt[a.c] / total).toFixed(0)}%"><span>${a.mn}</span>
-        <span class="track"><span class="b" style="width:${100 * cnt[a.c] / max}%;background:${bad ? "var(--shur)" : "var(--oyu)"}"></span><span class="val">${cnt[a.c]}</span></span></div>`;
+      const n = cnt(a.mn);
+      html += `<div class="row" data-tip="${esc(a.mn)}: ${n} илрүүлэлт, нийтийн ${(100 * n / total).toFixed(0)}%"><span>${esc(a.mn)}</span>
+        <span class="track"><span class="b" style="width:${100 * n / max}%;background:${bad ? "var(--shur)" : "var(--oyu)"}"></span><span class="val">${n}</span></span></div>`;
     });
   }
   $("chart").innerHTML = html;
+  $("camBody").innerHTML = stats.cameras.map(c => `<tr class="${c.alarm === true ? "bad" : ""}"><td><b>${esc(c.camera)}</b></td><td>${esc(c.user)}</td>
+      <td>${esc(c.cls)}${c.alarm === true ? ` <span class="tag bad">ДОХИО</span>` : ""}</td><td class="num">${(num(c.pd) / 100).toFixed(2)}</td>
+      <td class="num">${num(stats.byCamera[c.camera])}</td><td>${esc(c.seen)}</td></tr>`).join("")
+    || `<tr><td colspan="6" class="empty">Камер алга.</td></tr>`;
+  $("userCntBody").innerHTML = Object.entries(stats.byUser).sort((a, b) => num(b[1]) - num(a[1]))
+    .map(([u, n]) => `<tr><td>${esc(u)}</td><td class="num">${num(n)}</td></tr>`).join("")
+    || `<tr><td colspan="2" class="empty">Бүртгэл алга.</td></tr>`;
 }
-document.querySelectorAll("#page-counts .seg button").forEach(b => b.onclick = () => {
-  period = b.dataset.p;
-  document.querySelectorAll("#page-counts .seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-  renderCounts();
-});
+$("btnStats").onclick = loadStats;
+
+// ======================= Нэвтрэх дэлгэц =======================
+let lRole = "user", lMode = "login", lBusy = false;
+function setLoginMode() {
+  const reg = lRole === "user" && lMode === "register";
+  document.querySelectorAll("[data-lrole]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lrole === lRole)));
+  $("lUserF").hidden = lRole === "admin";
+  $("lPass2F").hidden = !reg;
+  $("lSwitchP").hidden = lRole === "admin";
+  $("lTitle").textContent = lRole === "admin" ? "Admin нэвтрэх" : reg ? "Шинэ хэрэглэгч бүртгүүлэх" : "Хэрэглэгч нэвтрэх";
+  $("lGo").textContent = reg ? "Бүртгүүлэх" : "Нэвтрэх";
+  $("lSwitchQ").textContent = reg ? "Бүртгэлтэй юу?" : "Шинэ хэрэглэгч үү?";
+  $("lSwitch").textContent = reg ? "Нэвтрэх" : "Бүртгүүлэх";
+  $("lPass").autocomplete = reg ? "new-password" : "current-password";
+}
+/** Нэвтрэх дэлгэцийн мэдээлэл: kind = "wait" (эргэлдэх дүрс) | "err" | "ok" | "" */
+function loginMsg(text, kind = "") {
+  $("lSpin").hidden = kind !== "wait";
+  $("lMsgT").textContent = text;
+  $("lMsg").className = "lmsg" + (kind === "err" ? " err" : kind === "ok" ? " ok" : "");
+}
+function showLogin(msg = "", kind = "err") {
+  $("login").hidden = false; $("app").inert = true;
+  loginMsg(msg, msg ? kind : "");
+  setLoginMode();
+  (lRole === "admin" ? $("lPass") : $("lUser")).focus();
+}
+document.querySelectorAll("[data-lrole]").forEach(b => b.onclick = () => { lRole = b.dataset.lrole; lMode = "login"; loginMsg(""); setLoginMode(); });
+$("lSwitch").onclick = () => { lMode = lMode === "login" ? "register" : "login"; loginMsg(""); setLoginMode(); };
+
+$("loginForm").onsubmit = async (ev) => {
+  ev.preventDefault();
+  if (lBusy) return;
+  const reg = lRole === "user" && lMode === "register";
+  const username = $("lUser").value.trim().toLowerCase(), password = $("lPass").value;
+  // Хөтөч дээрх энгийн шалгалт (сервер дахин шалгана)
+  if (lRole === "user" && !NAME_RE.test(username)) { loginMsg("Нэр 3–20 тэмдэгт: үсэг, тоо, _ л байна", "err"); return; }
+  if (reg && (password.length < 6 || password.length > 64)) { loginMsg("Нууц үг 6–64 тэмдэгт байна", "err"); return; }
+  if (reg && password !== $("lPass2").value) { loginMsg("Хоёр нууц үг таарахгүй байна", "err"); return; }
+  if (!password) { loginMsg("Нууц үгээ оруулна уу", "err"); return; }
+
+  lBusy = true; $("lGo").disabled = true;
+  loginMsg("Шалгаж байна… (2–4 секунд)", "wait");
+  try {
+    if (reg) {
+      const r = await api("register", { username, password }, false);
+      lMode = "login"; setLoginMode();
+      $("lPass").value = $("lPass2").value = "";
+      loginMsg(String(r.msg || "Бүртгэгдлээ. Admin зөвшөөрсний дараа нэвтэрнэ."), "ok");
+    } else {
+      const r = await api("login", { role: lRole, username, password }, false);
+      sess = { token: String(r.token), role: r.role === "admin" ? "admin" : "user", username: String(r.username), lastOk: Date.now() };
+      saveJson(SESSION_KEY, sess);
+      $("lPass").value = "";
+      startSession();
+    }
+  } catch (e) {
+    loginMsg(e.server ? e.message : `Сервертэй холбогдож чадсангүй (${e.message}). Интернетээ шалгана уу.`, "err");
+  } finally {
+    lBusy = false; $("lGo").disabled = false;
+  }
+};
+
+/** Нэвтэрсний дараа: эрхээр цэс харуулж, өгөгдөл татна (Apps Script түгжээтэй тул нэг нэгээр) */
+function startSession() {
+  $("login").hidden = true; $("app").inert = false; loginMsg("");
+  const admin = isAdmin();
+  document.querySelectorAll("[data-admin]").forEach(el => { el.hidden = !admin; });
+  document.querySelectorAll(".sheetbtn").forEach(el => { el.hidden = !(admin && SHEET_VIEW_URL); });
+  $("whoName").textContent = sess.username;
+  $("whoRole").textContent = admin ? "Admin" : "Хэрэглэгч";
+  $("logSub").textContent = admin ? "Бүх камер, бүх хэрэглэгчийн бүртгэл (Google Sheet → Logs). Шинэ нь дээр."
+                                  : "Таны камераар илэрсэн амьтан бүр Google Sheet-д бичигдэнэ. Зөвхөн өөрийн бүртгэл харагдана.";
+  dashRows = logRows = []; stats = null; users = [];
+  $("fCam").value = $("fUser").value = "";
+  renderAll(); route(); queueInfo();
+  flushQueue();
+  loadList().then(() => (isAdmin() ? loadUsers().then(loadStats) : null));
+}
+
+/** Гарах / токены хугацаа дууссан: камер зогсож, дэлгэцэн дээрх өгөгдөл арилна (илгээгээгүй дараалал хадгалагдана) */
+function endSession(msg = "") {
+  if (sess && !msg) api("logout").catch(() => {});      // серверт токеныг устгана (хариуг хүлээхгүй)
+  sess = null; localStorage.removeItem(SESSION_KEY);
+  stopCam();
+  if (fsElement()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  if ($("stage").classList.contains("fs-fake")) setFakeFs(false);
+  dashRows = logRows = []; stats = null; users = [];
+  renderAll();
+  showLogin(msg, "err");
+}
+$("btnLogout").onclick = () => endSession();
 
 // ---- Hover tooltip (график) ----
 document.addEventListener("mousemove", (e) => {
@@ -967,14 +1298,18 @@ document.addEventListener("mousemove", (e) => {
   tip.style.top = e.clientY + 14 + "px";
 });
 
-function renderAll() { renderDashboard(); renderLog(); renderCounts(); }
-// Өөр цонхонд бүртгэл өөрчлөгдвөл энд ч шинэчлэгдэнэ
-addEventListener("storage", (e) => { if (e.key === LOG_KEY) { log = loadLog(); renderAll(); } });
+function renderAll() { renderDashboard(); renderLog(); renderCounts(); renderUsers(); }
 
 window.addEventListener("resize", () => { placeRoi(); drawOverlay(); });
-if (SHEET_VIEW_URL) { $("btnSheet").hidden = false; $("btnSheet").onclick = () => window.open(SHEET_VIEW_URL, "_blank"); }
-$("sheetStatus").textContent = SHEETS_URL ? "Google Sheets: холбогдсон, илрүүлэлт хүлээж байна" : "Google Sheets: тохируулаагүй (SHEETS_URL хоосон). Бүртгэл зөвхөн энэ хөтөчид хадгалагдана.";
+document.querySelectorAll(".sheetbtn").forEach(b => b.onclick = () => window.open(SHEET_VIEW_URL, "_blank", "noopener"));
+$("camName").value = localStorage.getItem(CAMERA_KEY) || "Камер-1";
+$("camName").onchange = () => { $("camName").value = cameraName(); localStorage.setItem(CAMERA_KEY, cameraName()); };
+setInterval(flushQueue, RETRY_MS);                 // сүлжээ тасарсан бол дахин оролдоно
+addEventListener("online", flushQueue);
 renderAll(); route();
+// Хадгалсан токен: 6 цагаас удаан хүсэлт хийгээгүй бол серверт ч дууссан → шууд нэвтрэх дэлгэц
+if (sess && sess.token && Date.now() - num(sess.lastOk) < TOKEN_TTL_MS) startSession();
+else { const had = !!sess; sess = null; localStorage.removeItem(SESSION_KEY); showLogin(had ? "Нэвтрэх хугацаа дууссан. Дахин нэвтэрнэ үү" : ""); }
 
 // ---- Эхлэх: загвар ачаалах ----
 (async () => {
