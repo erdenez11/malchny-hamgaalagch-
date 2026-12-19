@@ -2,6 +2,10 @@
 
 Шинэ өөрчлөлт хамгийн дээр бичигдэнэ.
 
+## 2026-12-19 — 2. 1-р шатыг бодит Google дээр шалгасан (код өөрчлөгдөөгүй)
+- Хэрэглэгч GOOGLE_SETUP_MN.md А–Д-г хийсэн: `test_api.py` 27/27 PASS, CORS ажиллана, hash 1162 мс
+  (selfTest-ийн 1000 мс-ийн босгоос давсан). Тоо: results_log (10).
+
 ## 2026-12-19 — 1. Нэвтрэлт + Google Sheets backend (1-р шат): apps_script/
 - **Буцах цэг:** `git tag v1-before-auth` (локал). `index.html`, загвар, таних код (`predict`, `decideLabel`, детектор) ӨӨРЧЛӨГДӨӨГҮЙ.
 - **Шинэ файл:** `apps_script/Code.gs` — Apps Script Web App: `register`, `login` (токен), `logout`, `approve`/`block`,
