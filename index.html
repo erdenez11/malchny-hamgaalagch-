@@ -84,7 +84,23 @@
   .alarm-bar b { font-size: 1.15rem; font-weight: 800; }
   .alarm-bar span:last-child { margin-left: auto; opacity: .9; font-weight: 500; }
 
+  /* Admin: өөр камерын ДОХИО (15 сек тутмын stats) — бүх хуудсанд дээр харагдана */
+  .admin-alarm { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--shur); color: #fff; border-radius: var(--r);
+                 padding: 12px 16px; margin-bottom: 18px; font-weight: 600; }
+  .admin-alarm b { font-size: 1.15rem; font-weight: 800; }
+  .admin-alarm a { color: #fff; }
+  .admin-alarm button { margin-left: auto; background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.6); border-radius: 8px; padding: 6px 12px; font-weight: 600; }
+
   /* ================= Самбар ================= */
+  .camgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .camcard { padding: 16px; }
+  .camtop { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .camtop b { font-size: 1.05rem; overflow-wrap: anywhere; }
+  .camcard dl.meta { font-size: .9rem; gap: 4px 14px; }
+  .camcard.alarm { border-color: var(--shur); background: linear-gradient(var(--shur-soft), #fff 75%); box-shadow: inset 0 4px 0 var(--shur); }
+  .camalarm { color: #B53A27; font-weight: 700; margin-bottom: 8px; }
+  .camcard.offline { background: #F1F3F5; color: var(--ink2); }
+  .camcard.offline dd { font-weight: 500; }
   .tile .k { color: var(--ink2); font-size: .9rem; }
   .tile .v { font-size: 2.4rem; font-weight: 800; line-height: 1.1; margin-top: 6px; font-variant-numeric: tabular-nums; }
   .tile .s { color: var(--ink2); font-size: .85rem; margin-top: 4px; }
@@ -311,12 +327,21 @@
   </aside>
 
   <main>
+    <div class="admin-alarm" id="adminAlarm" role="alert" hidden><b>ДОХИО</b><span id="adminAlarmText"></span>
+      <a href="#dashboard">Самбар харах</a><button type="button" id="adminAlarmOk">Ойлголоо</button></div>
     <a class="alarm-bar" id="alarmBar" href="#camera" hidden><b>ДОХИО</b><span id="alarmBarText"></span><span>Камер руу очих</span></a>
 
     <!-- ================= Самбар ================= -->
     <section class="page" id="page-dashboard" aria-labelledby="h-dash">
       <div class="head"><div><h1 id="h-dash">Самбар</h1><p id="today">Өнөөдөр</p></div>
         <a class="btn primary" href="#camera">Камер руу очих</a></div>
+      <div class="card" style="margin-bottom:16px">
+        <h2>Камерууд</h2>
+        <p class="muted small" id="camsSub" style="margin:-6px 0 12px">Ачаалж байна…</p>
+        <div class="camgrid" id="camCards"></div>
+        <p class="muted small" style="margin:12px 0 0">Улаан = сүүлийн 2 минутад ДОХИО. Саарал «Холбоогүй» = 5 минутаас дээш илрүүлэлт ирээгүй
+          (камер амьтан илрүүлсэн үед л мэдээ илгээдэг тул асаалттай ч амьтангүй бол саарал болно).</p>
+      </div>
       <div class="grid g3">
         <div class="card tile"><div class="k">Өнөөдрийн илрүүлэлт</div><div class="v" id="tToday">0</div><div class="s">Камераар илэрсэн амьтан</div></div>
         <div class="card tile"><div class="k">Аюултай дохио</div><div class="v" id="tBad">0</div><div class="s">Өнөөдөр, P(аюул) ≥ T үед</div></div>
@@ -394,8 +419,8 @@
       <div class="sheet">
         <table class="grid-t">
           <thead>
-            <tr class="letters"><th class="rn"></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th></tr>
-            <tr class="names"><th class="rn"></th><th>Огноо</th><th>Цаг</th><th>Хэрэглэгч</th><th>Камер</th><th>Анги</th><th>Магадлал</th><th>P(аюул)</th><th>Дохио</th></tr>
+            <tr class="letters"><th class="rn"></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th><th>I</th></tr>
+            <tr class="names"><th class="rn"></th><th>Огноо</th><th>Цаг</th><th>Хэрэглэгч</th><th>Камер</th><th>Анги</th><th>Магадлал</th><th>P(аюул)</th><th>Дохио</th><th>Илэрсэн цаг</th></tr>
           </thead>
           <tbody id="logBody"></tbody>
         </table>
@@ -572,6 +597,10 @@ const DANGER_MN = new Set(["Чоно", "Баавгай", "Ирвэс"]);
 const AUTH_ERR = /Нэвтрэх хугацаа дууссан|Admin нууц үг солигдсон|хэрэглэгч хаагдсан/;   // → нэвтрэх дэлгэц рүү
 const DROP_ERR = /Камерын нэр|Үл мэдэх анги|Магадлал/;   // дахин илгээгээд ч засагдахгүй → дарааллаас хасна
 const ORDER = ["horse", "cattle", "sheep", "goat", "camel", "dog", "wolf", "bear", "snow_leopard"];  // Тооллын дараалал
+// ---- Самбарын камерын карт (admin) ----
+const STATS_POLL_MS = 15000;   // stats-ийг хэдэн мс тутам автоматаар татах
+const ALARM_RECENT_S = 120;    // сүүлийн 2 минутад ДОХИО байсан камер → улаан карт + admin-д дохио
+const OFFLINE_S = 300;         // 5 минутаас дээш мэдээ ирээгүй камер → саарал «Холбоогүй»
 // ---- Детектор (COCO-SSD; live_det.py-тэй ижил санаа: детектор = ХААНА, манай CNN → LR = ЮУ) ----
 const DET_SCORE = 0.3;     // COCO-SSD итгэл үүнээс бага хүрээг хаяна (live_det.py DET_SCORE)
 const MAX_ANIMALS = 3;     // нэг кадрт ангилах амьтны хүрээ (хүрээ бүрт CNN 2 удаа ажиллана)
@@ -722,7 +751,7 @@ async function flushQueue() {
       const q = queue.find(v => v.u === sess.username);   // өөр хэрэглэгчийнхийг түүний нэрээр л илгээнэ
       if (!q) break;
       try {
-        await api("log", { camera: q.camera, cls: q.cls, prob: q.prob, pd: q.pd, alarm: q.alarm });
+        await api("log", { camera: q.camera, cls: q.cls, prob: q.prob, pd: q.pd, alarm: q.alarm, at: q.at });   // at = илэрсэн цаг
         sentN++; addLocalRow(q);
         queueInfo();
       } catch (e) {
@@ -1014,17 +1043,19 @@ $("menuBtn").onclick = () => {
 };
 
 // ======================= Серверийн өгөгдөл =======================
-// Мөр (Code.gs list): {date, time, user, camera, cls (Монгол нэр), prob (%), pd (%), alarm}
+// Мөр (Code.gs list): {date, time, user, camera, cls (Монгол нэр), prob (%), pd (%), alarm, detected (илэрсэн цаг)}
 let dashRows = [], logRows = [], stats = null, users = [], listSeq = 0;
+let statsAt = 0, statsBusy = false;             // stats татсан мөч (Date.now) — картын «хэдэн мин өмнө»-д
 const normRow = (v) => ({ date: String(v.date ?? ""), time: String(v.time ?? ""), user: String(v.user ?? ""),
-  camera: String(v.camera ?? ""), cls: String(v.cls ?? ""), prob: num(v.prob), pd: num(v.pd), alarm: v.alarm === true });
+  camera: String(v.camera ?? ""), cls: String(v.cls ?? ""), prob: num(v.prob), pd: num(v.pd), alarm: v.alarm === true,
+  detected: String(v.detected ?? "") });
 const isBad = (r) => DANGER_MN.has(r.cls);
 
 /** Амжилттай илгээсэн мөрийг дахин татахгүйгээр хүснэгтийн эхэнд нэмнэ (цаг = илэрсэн мөч, Sheet-д = хүлээн авсан мөч) */
 function addLocalRow(q) {
   const [date, time] = q.at.split(" ");
   const r = { date, time, user: q.u, camera: q.camera, cls: CLASS_MN[q.cls] || q.cls,
-              prob: Math.round(q.prob * 1000) / 10, pd: Math.round(q.pd * 1000) / 10, alarm: q.alarm };
+              prob: Math.round(q.prob * 1000) / 10, pd: Math.round(q.pd * 1000) / 10, alarm: q.alarm, detected: q.at };
   dashRows = [r, ...dashRows].slice(0, LIST_LIMIT);
   if ((!$("fCam").value || $("fCam").value === r.camera) && (!$("fUser").value || $("fUser").value === r.user))
     logRows = [r, ...logRows].slice(0, LIST_LIMIT);
@@ -1047,21 +1078,86 @@ async function loadList() {
   renderAll();
 }
 
-/** Тоолол (admin): анги/камер/хэрэглэгч бүрийн тоо → мөн шүүлтүүрийн сонголтууд */
+/** Тоолол (admin): анги/камер/хэрэглэгч бүрийн тоо → мөн шүүлтүүрийн сонголтууд, самбарын камерын карт */
 async function loadStats() {
-  $("cntSub").textContent = "Ачаалж байна…";
+  if (statsBusy) return;                                  // өмнөх хүсэлт дуусаагүй (Apps Script удаан) → давхарлахгүй
+  statsBusy = true;
+  if (!stats) $("cntSub").textContent = "Ачаалж байна…";  // 15 сек тутмын шинэчлэлд текст анивчихгүй
   try {
     const r = await api("stats");
+    if (!isAdmin()) return;                               // хүлээх зуур гарсан
     stats = { total: num(r.total), alarms: num(r.alarms), byClass: r.byClass || {}, byCamera: r.byCamera || {},
               byUser: r.byUser || {}, cameras: Array.isArray(r.cameras) ? r.cameras : [] };
+    statsAt = Date.now();
     fillSelect($("fCam"), Object.keys(stats.byCamera), "Бүх камер");
     fillSelect($("fUser"), Object.keys(stats.byUser), "Бүх хэрэглэгч");
+    $("camsSub").textContent = `Сүүлд шинэчилсэн: ${timeStr(new Date())} · ${STATS_POLL_MS / 1000} сек тутам автоматаар`;
   } catch (e) {
-    if (!e.auth) $("cntSub").textContent = `Тоолол татаж чадсангүй: ${e.message}`;
+    if (!e.auth) {
+      $("cntSub").textContent = `Тоолол татаж чадсангүй: ${e.message}`;
+      $("camsSub").textContent = `Шинэчилж чадсангүй (${e.message}) — ${STATS_POLL_MS / 1000} сек дараа дахин оролдоно`;
+    }
     return;
+  } finally {
+    statsBusy = false;
+    if (isAdmin()) { renderCams(); checkCamAlarms(); }   // алдаа гарсан ч «хэдэн мин өмнө» нь шинэчлэгдэнэ
   }
   renderCounts();
 }
+setInterval(() => { if (isAdmin()) loadStats(); }, STATS_POLL_MS);
+
+// ---- Самбарын камерын карт: улаан = сүүлийн 2 мин-д ДОХИО, саарал = 5 мин+ мэдээгүй ----
+/** Серверийн age (сек) + stats татсанаас хойш өнгөрсөн хугацаа = одоогийн нас. Мэдэгдэхгүй бол null. */
+const ageNow = (a) => (a === null || a === undefined || !Number.isFinite(+a)) ? null : +a + Math.round((Date.now() - statsAt) / 1000);
+function agoText(s) {
+  if (s === null) return "хэзээ нь тодорхойгүй";
+  if (s < 60) return `${s} сек өмнө`;
+  if (s < 3600) return `${Math.floor(s / 60)} мин өмнө`;
+  if (s < 86400) return `${Math.floor(s / 3600)} цаг өмнө`;
+  return `${Math.floor(s / 86400)} өдрийн өмнө`;
+}
+/** Камерын төлөв: "alarm" | "offline" | "ok" */
+function camState(c) {
+  const a = ageNow(c.alarm_age), s = ageNow(c.age);
+  if (a !== null && a <= ALARM_RECENT_S) return "alarm";
+  if (s === null || s > OFFLINE_S) return "offline";
+  return "ok";
+}
+function renderCams() {
+  const cams = stats ? stats.cameras : [];
+  $("camCards").innerHTML = cams.map(c => {
+    const st = camState(c), seen = String(c.seen ?? "");
+    const when = seen.startsWith(dateStr(new Date()) + " ") ? seen.slice(11) : seen;   // өнөөдөр бол зөвхөн цаг
+    const head = st === "alarm" ? `<span class="tag bad">ДОХИО</span>` : st === "offline" ? `<span class="tag unk">Холбоогүй</span>`
+                                : `<span class="tag safe">Холбоотой</span>`;
+    const al = st === "alarm" ? `<div class="camalarm">${esc(c.alarm_cls)} · P(аюул) ${(num(c.alarm_pd) / 100).toFixed(2)} · ${esc(agoText(ageNow(c.alarm_age)))}</div>` : "";
+    return `<div class="card camcard ${st}"><div class="camtop"><b>${esc(c.camera)}</b>${head}</div>${al}
+      <dl class="meta"><dt>Хэрэглэгч</dt><dd>${esc(c.user)}</dd><dt>Сүүлийн анги</dt><dd>${esc(c.cls)}</dd>
+      <dt>P(аюул)</dt><dd>${(num(c.pd) / 100).toFixed(2)}</dd>
+      <dt>Хэзээ</dt><dd>${esc(when)} <span class="muted small">(${esc(agoText(ageNow(c.age)))})</span></dd></dl></div>`;
+  }).join("") || `<p class="muted">Камер алга. Хэрэглэгч камер асааж амьтан илрэхэд энд гарна.</p>`;
+}
+
+// ---- Admin-д дохио: шинэ ДОХИО (камер + серверийн цаг) бүрт нэг удаа дуу + banner ----
+let heardAlarms = new Set(), alarmAck = new Set();
+function checkCamAlarms() {
+  const red = (stats ? stats.cameras : []).filter(c => camState(c) === "alarm");
+  const key = (c) => `${c.camera}|${c.alarm_time}`;
+  const fresh = red.filter(c => !heardAlarms.has(key(c)));
+  fresh.forEach(c => heardAlarms.add(key(c)));
+  if (fresh.length) alarmSound();
+  const show = red.filter(c => !alarmAck.has(key(c)));
+  $("adminAlarm").hidden = !show.length;
+  $("adminAlarmText").textContent = show.map(c => `${c.camera}: ${c.alarm_cls}, ${String(c.alarm_time).slice(11)}`
+    + (c.alarm_detected ? ` (илэрсэн ${String(c.alarm_detected).slice(11)})` : "")).join(" · ");
+  $("adminAlarmOk").onclick = () => { show.forEach(c => alarmAck.add(key(c))); $("adminAlarm").hidden = true; };
+}
+/** 3 богино дуут дохио (beep() — камерын дохиотой ижил). Хөтөч дуу тоглуулахын тулд нэг удаа товшсон байх ёстой. */
+function alarmSound() { [0, 350, 700].forEach(ms => setTimeout(beep, ms)); }
+/** Хэрэглэгч хуудсан дээр анх товшиход дууны AudioContext нээнэ (хөтчийн дүрэм: дуу зөвхөн товшилтын дараа) */
+addEventListener("pointerdown", () => {
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); } catch { /* дуугүй */ }
+}, { capture: true });
 function fillSelect(sel, values, all) {
   const cur = sel.value;
   sel.innerHTML = `<option value="">${esc(all)}</option>` +
@@ -1116,8 +1212,8 @@ function renderLog() {
   $("rowCount").textContent = `${rows.length} мөр`;
   $("logBody").innerHTML = rows.length ? rows.map((r, i) => `<tr class="${r.alarm ? "bad" : ""}"><td class="rn">${i + 1}</td><td>${esc(r.date)}</td><td>${esc(r.time)}</td>
       <td>${esc(r.user)}</td><td>${esc(r.camera)}</td><td>${esc(r.cls)}</td><td class="num">${r.prob.toFixed(0)}%</td><td class="num">${(r.pd / 100).toFixed(2)}</td>
-      <td>${r.alarm ? `<span class="tag bad">Тийм</span>` : `<span class="muted">Үгүй</span>`}</td></tr>`).join("")
-    : `<tr><td colspan="9" class="empty">${logRows.length ? "Аюултай дохио алга." : "Бүртгэл хоосон. Камер асаахад илрүүлэлт энд бичигдэнэ."}</td></tr>`;
+      <td>${r.alarm ? `<span class="tag bad">Тийм</span>` : `<span class="muted">Үгүй</span>`}</td><td>${esc(r.detected) || `<span class="muted">—</span>`}</td></tr>`).join("")
+    : `<tr><td colspan="10" class="empty">${logRows.length ? "Аюултай дохио алга." : "Бүртгэл хоосон. Камер асаахад илрүүлэлт энд бичигдэнэ."}</td></tr>`;
 }
 document.querySelectorAll("#page-log .seg button").forEach(b => b.onclick = () => {
   filter = b.dataset.f;
@@ -1131,8 +1227,8 @@ $("btnCsv").onclick = () => {
   if (!logRows.length) { alert("Бүртгэл хоосон байна."); return; }
   const q = (v) => { let s = String(v); if (/^[=+\-@]/.test(s)) s = "'" + s;
                      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  const rows = [["Огноо", "Цаг", "Хэрэглэгч", "Камер", "Анги", "Магадлал %", "P(аюул) %", "Бүс", "Дохио"],
-    ...logRows.map(r => [r.date, r.time, r.user, r.camera, r.cls, r.prob.toFixed(1), r.pd.toFixed(1), isBad(r) ? "Аюултай" : "Аюулгүй", r.alarm ? "Тийм" : "Үгүй"])];
+  const rows = [["Огноо", "Цаг", "Хэрэглэгч", "Камер", "Анги", "Магадлал %", "P(аюул) %", "Бүс", "Дохио", "Илэрсэн цаг"],
+    ...logRows.map(r => [r.date, r.time, r.user, r.camera, r.cls, r.prob.toFixed(1), r.pd.toFixed(1), isBad(r) ? "Аюултай" : "Аюулгүй", r.alarm ? "Тийм" : "Үгүй", r.detected])];
   const blob = new Blob(["﻿" + rows.map(r => r.map(q).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `burtgel_${dateStr(new Date())}.csv`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -1284,6 +1380,7 @@ function endSession(msg = "") {
   if (fsElement()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
   if ($("stage").classList.contains("fs-fake")) setFakeFs(false);
   dashRows = logRows = []; stats = null; users = [];
+  heardAlarms = new Set(); alarmAck = new Set(); $("adminAlarm").hidden = true; $("camCards").innerHTML = "";
   renderAll();
   showLogin(msg, "err");
 }
@@ -1298,7 +1395,7 @@ document.addEventListener("mousemove", (e) => {
   tip.style.top = e.clientY + 14 + "px";
 });
 
-function renderAll() { renderDashboard(); renderLog(); renderCounts(); renderUsers(); }
+function renderAll() { renderDashboard(); renderCams(); renderLog(); renderCounts(); renderUsers(); }
 
 window.addEventListener("resize", () => { placeRoi(); drawOverlay(); });
 document.querySelectorAll(".sheetbtn").forEach(b => b.onclick = () => window.open(SHEET_VIEW_URL, "_blank", "noopener"));

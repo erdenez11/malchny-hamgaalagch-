@@ -1,5 +1,5 @@
 /**
- * Малчны хамгаалагч — Google Apps Script backend (1-р шат)
+ * Малчны хамгаалагч — Google Apps Script backend (1–3-р шат; 3: Илэрсэн цаг, stats-д камерын age / alarm_age)
  *
  * Вэб (GitHub Pages) → POST (text/plain, JSON) → doPost → Google Sheet
  *   {action: "register" | "login" | "logout" | "approve" | "block" | "users" | "log" | "list" | "stats" | "ping", ...}
@@ -14,7 +14,7 @@
 // ===== Тогтмолууд =====
 const HEAD = {                                   // хуудас бүрийн 1-р мөр (яг ийм байх ёстой)
   Users:    ["нэр", "salt", "hash", "төлөв", "үүссэн", "сүүлд нэвтэрсэн"],
-  Logs:     ["огноо", "цаг", "хэрэглэгч", "камер", "анги", "магадлал (%)", "P(аюул) (%)", "дохио"],
+  Logs:     ["огноо", "цаг", "хэрэглэгч", "камер", "анги", "магадлал (%)", "P(аюул) (%)", "дохио", "Илэрсэн цаг"],
   Cameras:  ["камер", "хэрэглэгч", "сүүлийн анги", "P(аюул) (%)", "дохио", "сүүлд харсан"],
   Settings: ["түлхүүр", "утга"],
 };
@@ -30,6 +30,8 @@ const PASS_MIN = 6, PASS_MAX = 64;
 const NAME_RE = /^[\p{L}\p{N}_]{3,20}$/u;   // нэр: үсэг (кирилл ч болно), тоо, _ ; 3–20 тэмдэгт
 const CAMERA_MAX = 30;           // камерын нэрийн урт
 const LIST_DEFAULT = 100, LIST_MAX = 500;   // list-ийн буцаах мөр
+const TIME_FMT = "yyyy-MM-dd HH:mm:ss";
+const AT_RE = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;   // хөтчийн илгээсэн "Илэрсэн цаг"
 
 // ===== Орох цэг =====
 /** Хөтөчөөр URL нээхэд: API ажиллаж байгааг л харуулна (өгөгдөл өгөхгүй) */
@@ -132,7 +134,11 @@ function users(r) {
 }
 
 // ===== Илрүүлэлт =====
-/** Нэг илрүүлэлт: Logs-д мөр нэмж, Cameras-д камерын сүүлийн төлөвийг шинэчилнэ. Цагийг сервер тавина. */
+/**
+ * Нэг илрүүлэлт: Logs-д мөр нэмж, Cameras-д камерын сүүлийн төлөвийг шинэчилнэ.
+ * "огноо", "цаг" = сервер хүлээн авсан цаг (өмнөх шигээ). "Илэрсэн цаг" (I багана) = хөтчийн r.at;
+ * буруу хэлбэртэй эсвэл байхгүй (хуучин хөтөч) бол хоосон үлдээнэ — мөрийг татгалзахгүй.
+ */
 function addLog(r) {
   const s = need(r, "user");
   const camera = String(r.camera || "").trim();
@@ -140,8 +146,9 @@ function addLog(r) {
   const mn = CLASS_MN[r.cls];
   if (!mn) throw new Error("Үл мэдэх анги: " + r.cls);
   const prob = percent(r.prob), pd = percent(r.pd), alarm = r.alarm === true ? "ДОХИО" : "";
+  const at = AT_RE.test(String(r.at || "")) ? txt(r.at) : "";
   const t = now();
-  sheet("Logs").appendRow([txt(t.date), txt(t.time), txt(s.u), txt(camera), mn, prob, pd, alarm]);
+  sheet("Logs").appendRow([txt(t.date), txt(t.time), txt(s.u), txt(camera), mn, prob, pd, alarm, at]);
 
   const cam = sheet("Cameras"), names = cam.getDataRange().getValues().map(v => String(v[0]));
   const row = [txt(camera), txt(s.u), mn, pd, alarm, txt(t.full)];
@@ -163,28 +170,56 @@ function list(r) {
     if (who && String(v[2]) !== who) continue;
     if (camera && String(v[3]) !== camera) continue;
     out.push({ date: String(v[0]), time: String(v[1]), user: String(v[2]), camera: String(v[3]),
-               cls: String(v[4]), prob: Number(v[5]), pd: Number(v[6]), alarm: v[7] === "ДОХИО" });
+               cls: String(v[4]), prob: Number(v[5]), pd: Number(v[6]), alarm: v[7] === "ДОХИО",
+               detected: v.length > 8 ? String(v[8]) : "" });   // хуучин мөрөнд I багана хоосон
   }
   return { ok: true, rows: out };
 }
 
-/** Тоолол (admin): анги, камер, хэрэглэгч бүрийн тоо + камер бүрийн сүүлийн төлөв */
+/**
+ * Тоолол (admin): анги, камер, хэрэглэгч бүрийн тоо + камер бүрийн сүүлийн төлөв.
+ * Камер бүрт: age = сүүлд мэдээ ирснээс хойш хэдэн секунд, alarm_age = сүүлийн ДОХИО-ноос хойш хэдэн секунд
+ * (хоёулаа серверийн цагаар — хөтчийн цаг буруу байсан ч зөв). Самбар 15 сек тутам үүнийг татна.
+ */
 function stats(r) {
   need(r, "admin");
-  const byClass = {}, byCamera = {}, byUser = {};
+  const byClass = {}, byCamera = {}, byUser = {}, lastAlarm = {};
   let alarms = 0;
   const rows = sheet("Logs").getDataRange().getValues().slice(1);
   rows.forEach(v => {
     byClass[v[4]] = (byClass[v[4]] || 0) + 1;
     byCamera[v[3]] = (byCamera[v[3]] || 0) + 1;
     byUser[v[2]] = (byUser[v[2]] || 0) + 1;
-    if (v[7] === "ДОХИО") alarms++;
+    if (v[7] === "ДОХИО") { alarms++; lastAlarm[v[3]] = v; }   // мөр цагийн дарааллаар → сүүлийнх нь үлдэнэ
   });
-  const cameras = sheet("Cameras").getDataRange().getValues().slice(1).map(v => ({
-    camera: String(v[0]), user: String(v[1]), cls: String(v[2]), pd: Number(v[3]),
-    alarm: v[4] === "ДОХИО", seen: String(v[5]) }));
+  const cameras = sheet("Cameras").getDataRange().getValues().slice(1).map(v => {
+    const c = { camera: String(v[0]), user: String(v[1]), cls: String(v[2]), pd: Number(v[3]),
+                alarm: v[4] === "ДОХИО", seen: cellTime(v[5]), age: ageSec(v[5]), alarm_age: null };
+    const a = lastAlarm[c.camera];
+    if (a) {
+      const when = cellTime(a[0]) + " " + cellTime(a[1]);
+      c.alarm_age = ageSec(when); c.alarm_time = when; c.alarm_cls = String(a[4]); c.alarm_pd = Number(a[6]);
+      c.alarm_detected = a.length > 8 ? String(a[8]) : "";
+    }
+    return c;
+  });
   return { ok: true, total: rows.length, alarms: alarms, byClass: byClass, byCamera: byCamera,
-           byUser: byUser, cameras: cameras };
+           byUser: byUser, cameras: cameras, now: now().full };
+}
+
+/** Нүдний цаг → текст (бид ' -тэй текстээр бичдэг; хэрэв Sheet огноо болгож хувиргасан бол буцааж форматлана) */
+function cellTime(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), TIME_FMT);
+  return String(v);
+}
+
+/** "yyyy-MM-dd HH:mm:ss" (скриптийн цагийн бүс) → одооноос хэдэн секундын өмнө. Уншиж чадахгүй бол null. */
+function ageSec(v) {
+  try {
+    const d = v instanceof Date ? v : Utilities.parseDate(String(v), Session.getScriptTimeZone(), TIME_FMT);
+    const s = Math.round((Date.now() - d.getTime()) / 1000);
+    return isFinite(s) ? Math.max(0, s) : null;
+  } catch (err) { return null; }
 }
 
 // ===== Токен, эрх =====
@@ -328,6 +363,10 @@ function selfTest() {
   check("нэр: '=1+1' буруу", !NAME_RE.test("=1+1"));
   check("нэр: 'ab' богино", !NAME_RE.test("ab"));
   check("хувь 0.873 → 87.3", percent(0.873) === 87.3);
+  const a0 = ageSec(now().full);
+  check("ageSec(одоо) = " + a0 + " сек (0–2 байх ёстой, цагийн бүс зөв)", a0 !== null && a0 <= 2);
+  check("ageSec(буруу текст) = null", ageSec("=1+1") === null);
+  check("Илэрсэн цаг: '2026-12-20 10:00:00' зөв, '=1+1' буруу", AT_RE.test("2026-12-20 10:00:00") && !AT_RE.test("=1+1"));
   const t0 = Date.now(); hashPassword(Utilities.getUuid(), "test_password"); const ms = Date.now() - t0;
   check("нэг hash (" + HASH_ROUNDS + " давталт) = " + ms + " мс < 1000 мс", ms < 1000);
   Logger.log(res.join("\n"));

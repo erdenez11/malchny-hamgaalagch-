@@ -1,5 +1,5 @@
 """
-Apps Script API-г бүхэлд нь шалгана (1-р шат). Зөвхөн Python-ий стандарт сан.
+Apps Script API-г бүхэлд нь шалгана (1–3-р шат). Зөвхөн Python-ий стандарт сан.
 
 Ажиллуулах (PyCharm Terminal):
   "D:\\Documents\\3р курс\\EIS and AI\\.venv\\Scripts\\python.exe" apps_script\\test_api.py https://script.google.com/macros/s/XXXX/exec
@@ -90,10 +90,13 @@ def main():
     tok = r.get("token", "")
     r = call(url, action="login", role="user", username=name, password=pw + "x")
     check("user буруу нууц үг → татгалзана", not r.get("ok"), r)
-    r = call(url, action="log", token=tok, camera=CAMERA, cls="wolf", prob=0.91, pd=0.95, alarm=True)
+    at = time.strftime("%Y-%m-%d %H:%M:%S")   # 3-р шат: "Илэрсэн цаг" (хөтөч шиг локал цаг)
+    r = call(url, action="log", token=tok, camera=CAMERA, cls="wolf", prob=0.91, pd=0.95, alarm=True, at=at)
     check(f"log: чоно ({r['_ms']} мс)", r.get("ok"), r)
-    r = call(url, action="log", token=tok, camera=CAMERA, cls="sheep", prob=0.80, pd=0.03, alarm=False)
+    r = call(url, action="log", token=tok, camera=CAMERA, cls="sheep", prob=0.80, pd=0.03, alarm=False, at=at)
     check("log: хонь", r.get("ok"), r)
+    r = call(url, action="log", token=tok, camera=CAMERA, cls="sheep", prob=0.80, pd=0.03, alarm=False, at="=1+1")
+    check("log: буруу хэлбэрийн Илэрсэн цаг → мөр бичигдэнэ (цаг хоосон)", r.get("ok"), r)
     r = call(url, action="log", token=tok, camera=CAMERA, cls="lion", prob=0.5, pd=0.5, alarm=False)
     check("log: үл мэдэх анги → татгалзана", not r.get("ok"), r)
     r = call(url, action="log", token=tok, camera=CAMERA, cls="wolf", prob=91, pd=0.95, alarm=True)
@@ -107,6 +110,8 @@ def main():
           r.get("ok") and len(rows) >= 2 and all(x["user"] == name for x in rows), r)
     check("list: хамгийн сүүлийнх нь хонь, P(аюул) = 3.0%",
           rows and rows[0]["cls"] == "Хонь" and rows[0]["pd"] == 3.0, rows[:1])
+    check("list: Илэрсэн цаг буцна (буруу → хоосон, зөв → илгээснээрээ)",
+          len(rows) >= 3 and rows[0].get("detected") == "" and rows[1].get("detected") == at, rows[:3])
     r = call(url, action="stats", token=tok)
     check("stats (user) → татгалзана", not r.get("ok"), r)
     r = call(url, action="approve", token=tok, username=name)
@@ -118,6 +123,14 @@ def main():
     r = call(url, action="stats", token=adm)
     cam = [c for c in r.get("cameras", []) if c["camera"] == CAMERA]
     check("stats: TEST камерын сүүлийн төлөв = Хонь", r.get("ok") and cam and cam[0]["cls"] == "Хонь", r)
+    c = cam[0] if cam else {}
+    age, a_age = c.get("age"), c.get("alarm_age")
+    check(f"stats: age = {age} сек (0–120; их гарвал Apps Script-ийн цагийн бүс буруу)",
+          isinstance(age, int) and 0 <= age <= 120, c)
+    check(f"stats: сүүлийн дохио = Чоно, alarm_age = {a_age} сек (0–120), илэрсэн = {at}",
+          c.get("alarm_cls") == "Чоно" and isinstance(a_age, int) and 0 <= a_age <= 120
+          and c.get("alarm_detected") == at, c)
+    check("stats: now (серверийн цаг) буцна", isinstance(r.get("now"), str) and len(r.get("now", "")) == 19, r.get("now"))
 
     # --- Хаах ---
     r = call(url, action="block", token=adm, username=name)
