@@ -66,12 +66,15 @@ def noise_url(w, h, fx, fy, oct, seed, a, b):
 
 # ================= A: гэрэл зураг =================
 A_CSS = '''  /* ===== A: гэрэл зураг + Ken Burns + манан ===== */
-  .bg .photo { inset: -3%; background: url(img/steppe_tsambagarav.webp) center 70% / cover; animation: kenburns 36s steps(100) infinite alternate; will-change: transform; }
-  @keyframes kenburns { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.12) translate3d(-1.8%, -1.2%, 0); } }
-  /* Бараан ногоон overlay: дээд, доод хэсэг илүү бараан — карт, бичиг уншигдана */
+  .bg .photo { inset: 0; background: url(img/steppe_tsambagarav_2560.webp) center 70% / cover; transform-origin: 58% 62%;
+               animation: kenburns 30s steps(120) infinite alternate; will-change: transform; }
+  /* Утас: 1280 px хувилбар (≈ 3 дахин бага файл) */
+  @media (max-width: 860px) { .bg .photo { background-image: url(img/steppe_tsambagarav_1280.webp); } }
+  @keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.08); } }
+  /* Overlay: зургийг бүхэлд нь бүрхэхгүй — доод хэсэг бараан (footer), картын ард л зөөлөн бараан; тэнгэр, уул тод */
   .bg .shade { inset: 0; background:
-      linear-gradient(180deg, rgba(16, 36, 27, .55) 0%, rgba(20, 45, 34, .12) 45%, rgba(12, 28, 21, .80) 100%),
-      rgba(31, 77, 58, .16); }
+      radial-gradient(520px 440px at 50% 50%, rgba(12, 28, 21, .42), transparent 72%),
+      linear-gradient(0deg, rgba(12, 28, 21, .78) 0%, rgba(12, 28, 21, .38) 22%, transparent 48%); }
   .bg .mist { left: -100vw; width: 200vw; height: 46%; bottom: 8%; background: NOISE1 0 0 / 100vw 100% repeat-x;
               -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent); mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent);
               opacity: .26; animation: drift 110s steps(1440) infinite; will-change: transform; }
