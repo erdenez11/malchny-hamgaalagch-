@@ -232,5 +232,26 @@ R_JS = '<script>' + RIDGE_JS + '''
 </script>'''
 
 build('C_A_photo.html', 'дизайн C-A «Гэрэл зураг»', A_CSS, A_BG)
+
+# ---------- A-д сонгосон лого 3: бамбай + өлзий (logos.html) ----------
+# Цайвар дэвсгэр (нэвтрэх карт): ногоон бамбай + шар өлзий. Бараан дэвсгэр (зүүн цэс): элсэн бамбай + шар өлзий.
+def olzii_symbol(sid, shield):
+    return f'''<symbol id="{sid}" viewBox="0 0 64 64">
+      <path d="M32 3.5 55 11v19.5c0 14.2-9.4 25.3-23 30-13.6-4.7-23-15.8-23-30V11z" fill="{shield}"/>
+      <g transform="rotate(45 32 31) translate(32 31) scale(.92) translate(-32 -31)" fill="none" stroke="#E0A21B" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="23" y="22" width="18" height="18"/>
+        <path d="M29 22v18M35 22v18M23 28h18M23 34h18"/>
+        <path d="M23 27A4 4 0 1 1 28 22M36 22A4 4 0 1 1 41 27M41 35A4 4 0 1 1 36 40M28 40A4 4 0 1 1 23 35"/>
+      </g>
+    </symbol>'''
+a = open(D + 'C_A_photo.html', encoding='utf-8').read()
+i = a.index('<symbol id="logo"'); j = a.index('</symbol>', i) + len('</symbol>')
+a = a[:i] + olzii_symbol('logo-light', '#1F4D3A') + '\n    ' + olzii_symbol('logo-dark', '#F3EEE4') + a[j:]
+a = sub(a, '<!-- Лого: энгийн геометр — тэнгэрийн хаяа + нар -->', '<!-- Лого 3: бамбай + өлзий хээ (цайвар / бараан дэвсгэрт 2 хувилбар) -->')
+a = sub(a, '<svg class="logo" width="44" height="44"><use href="#logo"/></svg>', '<svg class="logo" width="44" height="44"><use href="#logo-light"/></svg>')
+a = sub(a, '<svg class="logo" width="38" height="38"><use href="#logo"/></svg>', '<svg class="logo" width="38" height="38"><use href="#logo-dark"/></svg>')
+a = sub(a, '<link rel="stylesheet" href="../fonts/onest.css">', '<link rel="icon" type="image/svg+xml" href="img/logo_olzii.svg">\n<link rel="stylesheet" href="../fonts/onest.css">')
+open(D + 'C_A_photo.html', 'w', encoding='utf-8', newline='\n').write(a)
+print('C_A_photo.html: лого 3 тавьсан')
 build('C_B_line.html', 'дизайн C-B «Нимгэн шугам»', B_CSS, B_BG, B_JS)
 build('C_R_anim.html', 'дизайн C-R «Хөдөлгөөнт ландшафт»', R_CSS, R_BG, R_JS)
