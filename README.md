@@ -134,10 +134,15 @@ PyCharm-д `index.html`-г нээгээд баруун дээд буланд г�
 
 `index.html` дотор **шар өнгөтэй `____` ба `—`** гэсэн газрыг `train.py`-ийн гаралтаас бөглөнө: нэр, Accuracy, Recall, False alarm, D, зургийн тоо, **дүгнэлт (өөрийн үгээр)**.
 
+### Дизайн ба тест
+- Дизайн «Тал нутаг»: гүн ногоон = аюулгүй, улаан = ДОХИО, шар = accent. Нэвтрэх дэлгэцийн зураг, лого `img/`-д, эх сурвалж `CREDITS.md`-д.
+  Дизайны ноорог: `design_preview/`. GitHub-д `img/` хавтсыг заавал оруулна (зураг, favicon).
+- Google, камергүй mock тест: `python tests\run_tests.py` (Code.gs 59 + вэб 34 + 26 = 119). Дэлгэрэнгүй: `tests/README.md`.
+
 ### GitHub-д тавих
 1. github.com → **+** → **New repository** → нэр `malchny-hamgaalagch` → **Public** → Create
 2. **uploading an existing file** → доорх файлуудыг чирч оруулаад → **Commit changes**
-   - Оруулна: бүх `.py`, `index.html`, `Code.gs`, `README.md`, `requirements.txt`, `animals.xlsx`, `confusion_matrix.png`, **`model` хавтас**
+   - Оруулна: бүх `.py`, `index.html`, `Code.gs`, `README.md`, `requirements.txt`, `animals.xlsx`, `confusion_matrix.png`, **`model`, `img`, `fonts` хавтас**
    - Оруулахгүй: `dataset`, `downloads`, `alerts`, `features.npz`, `model.pkl`, `.idea`, `__pycache__`
 3. **Settings → Pages** → Source: `Deploy from a branch` → Branch: `main`, `/ (root)` → **Save**
 4. 1–3 минутын дараа: `https://<таны-нэр>.github.io/malchny-hamgaalagch/` — энэ холбоосыг багшид илгээнэ
