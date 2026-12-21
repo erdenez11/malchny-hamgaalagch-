@@ -1,0 +1,1 @@
+localStorage.setItem('malchny_session_v1', JSON.stringify({token:'old',role:'user',username:'bat',lastOk:Date.now()-7*3600e3}));

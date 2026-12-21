@@ -1,0 +1,141 @@
+<!doctype html><meta charset="utf-8"><body><pre id="out"></pre>
+<script>
+// ---- SHA-256 (sync), UTF-8 ----
+function sha256Bytes(str){const b=new TextEncoder().encode(str);const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+const l=b.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(b);m[l]=0x80;const bits=l*8;m[n-4]=bits>>>24;m[n-3]=bits>>>16&255;m[n-2]=bits>>>8&255;m[n-1]=bits&255;
+const W=new Uint32Array(64);const r=(x,k)=>(x>>>k)|(x<<(32-k));
+for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)W[i]=(m[o+4*i]<<24)|(m[o+4*i+1]<<16)|(m[o+4*i+2]<<8)|m[o+4*i+3];
+for(let i=16;i<64;i++){const s0=r(W[i-15],7)^r(W[i-15],18)^(W[i-15]>>>3),s1=r(W[i-2],17)^r(W[i-2],19)^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)|0;}
+let[a,bb,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+W[i])|0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&bb)^(a&c)^(bb&c),t2=(S0+mj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0;}
+H=[H[0]+a|0,H[1]+bb|0,H[2]+c|0,H[3]+d|0,H[4]+e|0,H[5]+f|0,H[6]+g|0,H[7]+h|0];}
+const out=[];for(const x of H)for(const s of[24,16,8,0]){const v=(x>>>s)&255;out.push(v>127?v-256:v);}return out;}
+// ---- Apps Script mocks ----
+// ---- Хуурамч цаг (3-р шат): Date.now / new Date() = CLOCK; formatDate, parseDate = UTC+8 ----
+const RealDate=Date;let CLOCK=RealDate.parse("2026-12-20T12:00:00+08:00");
+window.Date=class extends RealDate{constructor(...a){a.length?super(...a):super(CLOCK)}static now(){return CLOCK}};
+const adv=s=>{CLOCK+=s*1000};
+const p2=n=>String(n).padStart(2,"0");
+function fmt8(d,p){const u=new RealDate(d.getTime()+8*3600e3);
+ const D=`${u.getUTCFullYear()}-${p2(u.getUTCMonth()+1)}-${p2(u.getUTCDate())}`,T=`${p2(u.getUTCHours())}:${p2(u.getUTCMinutes())}:${p2(u.getUTCSeconds())}`;
+ return p==="yyyy-MM-dd"?D:p==="HH:mm:ss"?T:D+" "+T;}
+function parse8(s,tz,p){const m=/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/.exec(s);if(!m)throw new Error("Invalid argument: "+s);
+ return new RealDate(RealDate.UTC(+m[1],m[2]-1,+m[3],+m[4]-8,+m[5],+m[6]));}
+let uuidN=0;
+const Utilities={DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},computeDigest:(a,s)=>sha256Bytes(s),
+ getUuid:()=>"uuid-"+(++uuidN)+"-"+Math.random().toString(16).slice(2),
+ formatDate:(d,tz,p)=>fmt8(d,p),parseDate:(s,tz,p)=>parse8(s,tz,p)};
+const Session={getScriptTimeZone:()=>"Asia/Ulaanbaatar"};
+const store={};const cacheObj={get:k=>k in store?store[k]:null,put:(k,v)=>{store[k]=String(v)},remove:k=>{delete store[k]}};
+const CacheService={getScriptCache:()=>cacheObj};
+const LockService={getScriptLock:()=>({tryLock:()=>true,releaseLock:()=>{}})};
+const props={};const PropertiesService={getScriptProperties:()=>({getProperty:k=>k in props?props[k]:null,
+ setProperties:o=>Object.assign(props,o),deleteProperty:k=>{delete props[k]}})};
+const strip=v=>typeof v==="string"&&v[0]==="'"?v.slice(1):v;   // Sheets: эхний ' харагдахгүй
+function mkSheet(head){const rows=[head.slice()];return{rows,appendRow:r=>rows.push(r.map(strip)),
+ getDataRange:()=>({getValues:()=>{const w=Math.max(...rows.map(r=>r.length));   // Sheets: тэгш өнцөгт, дутуу нүд = ""
+   return rows.map(r=>{const c=r.slice();while(c.length<w)c.push("");return c;});}}),
+ getRange:(row,col,nr,nc)=>({setValue:v=>{rows[row-1][col-1]=strip(v)},setValues:vs=>{vs[0].forEach((v,j)=>rows[row-1][col-1+j]=strip(v))},
+   getValues:()=>[rows[row-1].slice(col-1,col-1+nc)]})};}
+let sheets={};
+const SpreadsheetApp={getActiveSpreadsheet:()=>({getSheetByName:n=>sheets[n]||null})};
+const ContentService={MimeType:{JSON:1},createTextOutput:t=>({setMimeType:()=>({text:t})})};
+const logs=[];const Logger={log:s=>logs.push(s)};
+</script>
+<script src="../../apps_script/Code.gs"></script>
+<script>
+const o=[];let P=0,F=0;
+const chk=(n,c,r)=>{c?P++:F++;o.push((c?"PASS ":"FAIL ")+n+(c?"":"  → "+JSON.stringify(r)));};
+const call=b=>JSON.parse(doPost({postData:{contents:JSON.stringify(b)}}).text);
+try{
+sheets={};for(const k of Object.keys(HEAD))sheets[k]=mkSheet(HEAD[k]);
+sheets.Settings.rows.push(["REGISTER_OPEN","TRUE"]);
+checkSheets();o.push("checkSheets: "+logs.splice(0).join(" / "));
+selfTest();o.push("selfTest:\n"+logs.splice(0).join("\n"));
+o.push("HASHCHECK "+hashPassword("s1","нууц123"));
+// admin setup
+props.ADMIN_PASSWORD="temp123";setupAdmin();o.push("setupAdmin: "+logs.splice(0));
+chk("ADMIN_PASSWORD устсан",!("ADMIN_PASSWORD" in props)&&props.ADMIN_HASH&&props.ADMIN_GEN==="1",props);
+let r=call({action:"ping"});chk("ping",r.ok,r);
+r=call({action:"nope"});chk("үл мэдэх action",!r.ok,r);
+r=doPost({postData:{contents:"{bad"}});chk("JSON биш",!JSON.parse(r.text).ok,r);
+const name="test_1234",pw="pw_123456";
+r=call({action:"register",username:name,password:pw});chk("register",r.ok&&r.status==="pending",r);
+r=call({action:"register",username:name,password:pw});chk("давхар",!r.ok,r);
+r=call({action:"register",username:"admin",password:pw});chk("admin нэр",!r.ok,r);
+r=call({action:"register",username:"=1+1",password:pw});chk("=1+1",!r.ok,r);
+r=call({action:"register",username:"бат_01",password:"12345"});chk("богино нууц үг",!r.ok,r);
+r=call({action:"register",username:"Бат_01",password:"123456"});chk("кирилл нэр → бат_01",r.ok,r);
+chk("нууц үг Sheet-д ил байхгүй",!JSON.stringify(sheets.Users.rows).includes(pw),sheets.Users.rows);
+r=call({action:"login",role:"user",username:name,password:pw});chk("pending",!r.ok&&/зөвшөөрөөгүй/.test(r.error),r);
+r=call({action:"login",role:"admin",password:"wrong"});chk("admin буруу",!r.ok,r);
+r=call({action:"login",role:"admin",password:"temp123"});chk("admin login",r.ok&&r.role==="admin",r);const adm=r.token;
+r=call({action:"users",token:adm});chk("users salt/hash-гүй",r.ok&&r.users.length===2&&!("hash" in r.users[0]),r);
+r=call({action:"approve",token:adm,username:name});chk("approve",r.ok,r);
+r=call({action:"login",role:"user",username:name.toUpperCase(),password:pw});chk("user login",r.ok,r);const tok=r.token;
+r=call({action:"log",token:tok,camera:"TEST",cls:"wolf",prob:0.91,pd:0.95,alarm:true});chk("log чоно",r.ok,r);
+r=call({action:"log",token:tok,camera:"TEST",cls:"sheep",prob:0.8,pd:0.03,alarm:false});chk("log хонь",r.ok,r);
+r=call({action:"log",token:tok,camera:"=HYPERLINK(1)",cls:"sheep",prob:0.8,pd:0.03,alarm:false});chk("томьёо камер → текст",r.ok&&sheets.Logs.rows.at(-1)[3]==="=HYPERLINK(1)",r);
+o.push("Logs: "+JSON.stringify(sheets.Logs.rows));o.push("Cameras: "+JSON.stringify(sheets.Cameras.rows));
+chk("Cameras 2 камер (давхардаагүй)",sheets.Cameras.rows.length===3,sheets.Cameras.rows);
+r=call({action:"log",token:tok,camera:"TEST",cls:"lion",prob:.5,pd:.5});chk("lion",!r.ok,r);
+r=call({action:"log",token:tok,camera:"TEST",cls:"wolf",prob:91,pd:.5});chk("prob 91",!r.ok,r);
+r=call({action:"log",token:tok,camera:"",cls:"wolf",prob:.9,pd:.5});chk("хоосон камер",!r.ok,r);
+r=call({action:"log",token:"bad",camera:"TEST",cls:"wolf",prob:.9,pd:.9});chk("буруу токен",!r.ok,r);
+r=call({action:"list",token:tok,user:"бат_01"});chk("user list өөрийнх",r.ok&&r.rows.length===3&&r.rows.every(x=>x.user===name)&&r.rows[0].camera==="=HYPERLINK(1)",r);
+r=call({action:"list",token:tok,camera:"TEST"});chk("list камер шүүлт, шинэ нь эхэнд",r.rows.length===2&&r.rows[0].cls==="Хонь"&&r.rows[0].pd===3,r);
+r=call({action:"stats",token:tok});chk("user stats",!r.ok,r);
+r=call({action:"approve",token:tok,username:name});chk("user approve",!r.ok,r);
+r=call({action:"log",token:adm,camera:"Камер 1",cls:"bear",prob:.7,pd:.8,alarm:true});chk("admin log",r.ok,r);
+r=call({action:"list",token:adm});chk("admin list бүгд",r.rows.length===4,r);
+r=call({action:"list",token:adm,user:name,limit:2});chk("admin list user+limit",r.rows.length===2,r);
+r=call({action:"stats",token:adm});chk("stats",r.ok&&r.total===4&&r.alarms===2&&r.cameras.length===3,r);o.push("stats: "+JSON.stringify(r));
+// ===================== 3-р шат: Илэрсэн цаг, камерын age / alarm_age =====================
+chk("3.0 Logs толгой 9 багана, I = Илэрсэн цаг",sheets.Logs.rows[0].length===9&&sheets.Logs.rows[0][8]==="Илэрсэн цаг",sheets.Logs.rows[0]);
+const nOld=sheets.Logs.rows.length;
+sheets.Logs.rows.splice(1,0,["2026-12-19","09:00:00","old_user","OLD","Хонь",80,3,""]);   // хуучин 8 баганатай мөр
+r=call({action:"list",token:adm,user:"old_user"});chk("3.1 хуучин 8 баганатай мөр: list ажиллана, detected = ''",r.ok&&r.rows.length===1&&r.rows[0].detected===""&&r.rows[0].cls==="Хонь",r);
+r=call({action:"stats",token:adm});chk("3.2 хуучин мөр stats-д тоологдоно (эвдрэхгүй)",r.ok&&r.total===nOld&&r.byCamera.OLD===1,r);
+r=call({action:"log",token:tok,camera:"CAM3",cls:"wolf",prob:.9,pd:.96,alarm:true,at:"2026-12-20 11:59:50"});
+let L=sheets.Logs.rows.at(-1);
+chk("3.3 Илэрсэн цаг I баганад, огноо/цаг = серверийн",r.ok&&L[8]==="2026-12-20 11:59:50"&&L[0]==="2026-12-20"&&L[1]==="12:00:00",L);
+r=call({action:"log",token:tok,camera:"CAM3",cls:"wolf",prob:.9,pd:.96,alarm:true,at:"=HYPERLINK(1)"});
+chk("3.4 буруу хэлбэрийн at → хоосон, мөр татгалзахгүй",r.ok&&sheets.Logs.rows.at(-1)[8]==="",sheets.Logs.rows.at(-1));
+r=call({action:"log",token:tok,camera:"CAM3",cls:"wolf",prob:.9,pd:.96,alarm:true});
+chk("3.5 at байхгүй (хуучин хөтөч) → хоосон, ok",r.ok&&sheets.Logs.rows.at(-1)[8]==="",sheets.Logs.rows.at(-1));
+r=call({action:"log",token:tok,camera:"CAM3",cls:"wolf",prob:.9,pd:.96,alarm:true,at:"2026-12-20 11:59:59"});
+r=call({action:"list",token:tok,camera:"CAM3"});chk("3.6 list: detected буцна (шинэ нь эхэнд)",r.ok&&r.rows[0].detected==="2026-12-20 11:59:59"&&r.rows.at(-1).detected==="2026-12-20 11:59:50",r.rows);
+const cam3=()=>{const s=call({action:"stats",token:adm});return [s,s.cameras.find(c=>c.camera==="CAM3")];};
+let [s3,c3]=cam3();
+chk("3.7 stats CAM3: age 0, alarm_age 0, alarm_cls Чоно, alarm_detected",c3.age===0&&c3.alarm_age===0&&c3.alarm_cls==="Чоно"&&c3.alarm_pd===96&&c3.alarm_detected==="2026-12-20 11:59:59"&&c3.alarm_time==="2026-12-20 12:00:00",c3);
+chk("3.8 stats.now = серверийн цаг",s3.now==="2026-12-20 12:00:00",s3.now);
+adv(90);r=call({action:"log",token:tok,camera:"CAM3",cls:"sheep",prob:.8,pd:.02,alarm:false,at:"2026-12-20 12:01:30"});
+[s3,c3]=cam3();chk("3.9 90 сек дараа хонь: сүүлийн анги Хонь, age 0, alarm_age 90 (2 мин дотор → улаан хэвээр)",c3.cls==="Хонь"&&c3.age===0&&c3.alarm_age===90&&c3.alarm_cls==="Чоно",c3);
+adv(200);[s3,c3]=cam3();chk("3.10 +200 сек: age 200, alarm_age 290",c3.age===200&&c3.alarm_age===290,c3);
+adv(150);[s3,c3]=cam3();chk("3.11 +150 сек: age 350 (> 300 → Холбоогүй)",c3.age===350,c3);
+const hy=s3.cameras.find(c=>c.camera==="=HYPERLINK(1)");chk("3.12 дохиогүй камер: alarm_age = null, alarm_cls байхгүй",hy&&hy.alarm_age===null&&!("alarm_cls" in hy),hy);
+const ci=sheets.Cameras.rows.findIndex(v=>v[0]==="CAM3");
+sheets.Cameras.rows[ci][5]=new Date(CLOCK-60000);[s3,c3]=cam3();
+chk("3.13 Sheet огноо болгож хувиргасан нүд → текст, age 60",c3.age===60&&c3.seen==="2026-12-20 12:06:20",c3);
+sheets.Cameras.rows[ci][5]="";[s3,c3]=cam3();chk("3.14 хоосон 'сүүлд харсан' → age null, алдаагүй",s3.ok&&c3.age===null,s3);
+r=call({action:"stats",token:tok});chk("3.15 user stats → татгалзана (хэвээр)",!r.ok,r);
+r=call({action:"block",token:adm,username:name});chk("block",r.ok,r);
+r=call({action:"log",token:tok,camera:"TEST",cls:"wolf",prob:.9,pd:.9});chk("хаасны дараа хуучин токен",!r.ok,r);
+r=call({action:"login",role:"user",username:name,password:pw});chk("хаасны дараа login",!r.ok&&/хаагдсан/.test(r.error),r);
+for(let i=0;i<5;i++)call({action:"login",role:"user",username:"бат_01",password:"wrongpw"});
+r=call({action:"login",role:"user",username:"бат_01",password:"123456"});chk("5 буруу → түгжигдэнэ",!r.ok&&/10 минут/.test(r.error),r);
+// admin нууц үг солих → хуучин admin токен хүчингүй
+props.ADMIN_PASSWORD="newpass9";setupAdmin();logs.splice(0);
+r=call({action:"stats",token:adm});chk("нууц үг солиход хуучин admin токен хүчингүй",!r.ok&&/солигдсон/.test(r.error),r);
+r=call({action:"login",role:"admin",password:"temp123"});chk("хуучин нууц үг ажиллахгүй",!r.ok,r);
+r=call({action:"login",role:"admin",password:"newpass9"});chk("шинэ нууц үг",r.ok,r);const adm2=r.token;
+call({action:"logout",token:adm2});r=call({action:"stats",token:adm2});chk("logout",!r.ok,r);
+sheets.Settings.rows[1][1]="FALSE";r=call({action:"register",username:"new_user",password:"123456"});chk("REGISTER_OPEN=FALSE",!r.ok,r);
+delete sheets.Cameras;r=call({action:"stats",token:adm});o.push("хуудас алга үед: "+JSON.stringify(r));
+sheets.Cameras=mkSheet(["буруу"]);checkSheets();o.push("checkSheets буруу толгой: "+logs.splice(0).join(" / "));
+sheets.Cameras=mkSheet(HEAD.Cameras);sheets.Logs=mkSheet(HEAD.Logs.slice(0,8));checkSheets();const cl=logs.splice(0).join(" / ");
+chk("3.16 checkSheets: Logs-д I1 'Илэрсэн цаг' дутвал АЛДАА гэж хэлнэ",/АЛДАА: 'Logs'/.test(cl)&&/Илэрсэн цаг/.test(cl),cl);
+}catch(e){o.push("EXCEPTION "+e.stack);}
+o.push(`ДҮН: ${P} PASS, ${F} FAIL`);
+document.getElementById("out").textContent=o.join("\n");
+</script>
