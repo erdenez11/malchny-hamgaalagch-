@@ -8,6 +8,7 @@
 2) index.html — tests/web/: fetch-ийг хуурамч сервер (mock.js)-ээр сольж, тестийн скриптийг хуудсанд нэмнэ:
      main  = нэвтрэх, эрх, бүртгэл, дараалал (33)      stale = 7 цагийн өмнөх токен (1)
      t3    = камерын карт, 15 сек stats, ДОХИО banner, Илэрсэн цаг (26)
+     guide = Заавар хуудас, анх нэвтрэхэд 3 алхмын танилцуулга, «?» товч (14)
    Тестийн хуудсыг index.html-ийн хажууд түр үүсгэнэ (_test_*.html) — зам (model/, fonts/, img/) зөв байхын тулд. Дараа нь устгана.
 """
 import io, os, re, shutil, subprocess, sys, tempfile
@@ -22,6 +23,7 @@ WEB_TESTS = {
     "main":  (["mock.js"], ["tests_main.js"], 60000),
     "stale": (["mock.js", "stale_head.js"], ["stale_tail.js"], 20000),
     "t3":    (["mock.js"], ["tests3.js"], 400000),   # тест өөрөө ~3 мин хүлээдэг → virtual time хурдан гүйлгэнэ
+    "guide": (["mock.js"], ["tests_guide.js"], 30000),   # 5-р шат: Заавар, танилцуулга, «?» товч
 }
 
 

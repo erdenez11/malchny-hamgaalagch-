@@ -304,6 +304,37 @@
   .camname { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
   .camname input { width: 9.5em; padding: 7px 10px; }
 
+  /* ================= Заавар, танилцуулга ================= */
+  .guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  .gcard h2 { display: flex; align-items: center; gap: 12px; font-size: 1.1rem; margin-bottom: 14px; }
+  .gi { width: 38px; height: 38px; border-radius: 10px; background: var(--green-soft); color: var(--green); display: grid; place-items: center; flex: none; }
+  .gi svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .gi.red { background: var(--red-soft); color: var(--red-dark); }
+  .gcard p { margin: 0 0 10px; }
+  .gcard ol, .gcard ul { margin: 0; padding-left: 1.25em; line-height: 1.6; }
+  .gcard li { margin: 0 0 .55em; } .gcard li:last-child { margin-bottom: 0; }
+  .gcard li::marker { color: var(--ink3); }
+  .glegend { list-style: none; padding: 0 !important; }
+  .glegend li { display: grid; grid-template-columns: 9.5em 1fr; gap: 12px; align-items: baseline; }
+  .glegend .tag { justify-self: start; }
+  .faq details { border-top: 1px solid var(--line2); padding: 10px 0; }
+  .faq details:first-of-type { border-top: 0; padding-top: 0; }
+  .faq summary { font-weight: 600; cursor: pointer; }
+  .faq details p { margin: 8px 0 0; color: var(--ink2); }
+  .gwide { grid-column: 1 / -1; }
+  .help-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: var(--green);
+              font-weight: 700; font-size: 1.1rem; display: grid; place-items: center; text-decoration: none; flex: none; }
+  .help-btn:hover { border-color: var(--green); }
+  .intro { position: fixed; inset: 0; z-index: 1500; display: grid; place-items: center; padding: 20px; background: rgba(23, 30, 25, .55); }
+  .intro-card { width: min(440px, 100%); padding: 26px; box-shadow: 0 12px 40px rgba(20, 15, 5, .28); }
+  .intro-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .intro-card h2 { font-size: 1.3rem; letter-spacing: -.01em; margin-bottom: 8px; }
+  .intro-card p { margin: 0; color: var(--ink2); line-height: 1.6; }
+  .intro-acts { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 22px; }
+  .intro-dots { display: flex; gap: 6px; }
+  .intro-dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--line); }
+  .intro-dots i.on { width: 20px; background: var(--green); }
+
   /* ================= Утас ================= */
   @media (max-width: 1100px) { ol.steps { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 860px) {
@@ -318,7 +349,8 @@
     nav.menu { order: 4; flex-basis: 100%; display: none; padding: 4px 12px 14px; border-top: 1px solid rgba(255,255,255,.1); }
     .side.open nav.menu { display: flex; }
     .who { margin-top: 10px; }
-    .g3, .g2, .cam { grid-template-columns: 1fr; }
+    .g3, .g2, .cam, .guide { grid-template-columns: 1fr; }
+    .glegend li { grid-template-columns: 1fr; gap: 4px; }
     .grid.keep3 { grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .keep3 .gtile { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; }
     .keep3 .sw { width: 28px; height: 6px; }
@@ -388,6 +420,7 @@
       <a href="#dashboard" data-admin><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Самбар</a>
       <a href="#camera"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>Камер</a>
       <a href="#log"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg>Бүртгэл<span class="badge" id="badBadge" hidden>0</span></a>
+      <a href="#guide"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 015.5 4H11v16H5.5A1.5 1.5 0 014 18.5z"/><path d="M20 5.5A1.5 1.5 0 0018.5 4H13v16h5.5a1.5 1.5 0 001.5-1.5z"/></svg>Заавар</a>
       <a href="#users" data-admin><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.8 3.1 2.5 3.5 5.2"/></svg>Хэрэглэгчид<span class="badge" id="userBadge" hidden>0</span></a>
       <a href="#counts" data-admin><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Тоолол</a>
       <a href="#results" data-admin><svg viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg>Үр дүн</a>
@@ -434,7 +467,8 @@
 
     <!-- ================= Камер ================= -->
     <section class="page" id="page-camera" aria-labelledby="h-cam">
-      <div class="head"><div><h1 id="h-cam">Камер</h1><p>Детектор амьтдыг олж хүрээлнэ (амьтан олдохгүй бол кадрын төвийг ангилна). Өөр хуудас руу шилжсэн ч камер ажилласаар байна.</p></div></div>
+      <div class="head"><div><h1 id="h-cam">Камер</h1><p>Детектор амьтдыг олж хүрээлнэ (амьтан олдохгүй бол кадрын төвийг ангилна). Өөр хуудас руу шилжсэн ч камер ажилласаар байна.</p></div>
+        <a class="help-btn" href="#guide" title="Заавар" aria-label="Заавар нээх">?</a></div>
       <div class="cam">
         <div>
           <div class="stage" id="stage">
@@ -498,6 +532,92 @@
       </div>
       <p class="muted small" id="logStatus"></p>
       <p class="muted small qstat"></p>
+    </section>
+
+    <!-- ================= Заавар (user ба admin) ================= -->
+    <section class="page" id="page-guide" aria-labelledby="h-guide">
+      <div class="head"><div><h1 id="h-guide">Заавар</h1><p>Камераа асааж, махчин амьтнаас малаа хамгаалах энгийн заавар.</p></div>
+        <button class="btn" id="introAgain" type="button">Танилцуулгыг дахин харах</button></div>
+      <div class="guide">
+        <div class="card gcard">
+          <h2><span class="gi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg></span>Эхлэх</h2>
+          <ol>
+            <li>Цэснээс <b>Камер</b> хуудас руу орно.</li>
+            <li><b>Камерын нэр</b> талбарт байршлаа бичнэ (жишээ нь «Хойд хашаа»). Бүртгэлд энэ нэрээр харагдана.</li>
+            <li><b>Камер асаах</b> дарна. Хөтөч камер ашиглах зөвшөөрөл асуувал <b>Зөвшөөрөх</b> (Allow) дарна.</li>
+            <li>Зургийн дээд буланд <b>Шууд</b> гэж гарвал камер ажиллаж байна.</li>
+          </ol>
+        </div>
+        <div class="card gcard">
+          <h2><span class="gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg></span>Камерыг байрлуулах</h2>
+          <ul>
+            <li><b>Зай:</b> амьтан камераас <b>30 см – 1 м</b> орчим байхад сайн танигдана. Туршилтаар 30 см-т зөв таньсан, 1 м-ээс хол үед танигдаагүй.</li>
+            <li><b>Гэрэл:</b> гэрэлтэй газар байрлуулна. Камерыг нар, чийдэн рүү шууд чиглүүлэхгүй.</li>
+            <li><b>Тогтвортой:</b> хөдлөхгүй газар (тавиур, хана) тавьж, хашаа руу хандуулна. Линзээ цэвэр байлгана.</li>
+          </ul>
+        </div>
+        <div class="card gcard">
+          <h2><span class="gi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="4"/><circle cx="16" cy="9" r="4"/><circle cx="12" cy="16" r="4"/></svg></span>Өнгөний утга</h2>
+          <ul class="glegend">
+            <li><span class="tag safe">Ногоон</span> Аюулгүй мал: адуу, үхэр, хонь, ямаа, тэмээ, нохой.</li>
+            <li><span class="tag bad">Улаан · ДОХИО</span> Махчин: чоно, баавгай, ирвэс.</li>
+            <li><span class="tag unk">Саарал</span> Тодорхойгүй: хүн, эд зүйл эсвэл таньдаггүй амьтан. Бүртгэлд орохгүй.</li>
+          </ul>
+        </div>
+        <div class="card gcard">
+          <h2><span class="gi red" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20Z"/><path d="M12 10v4M12 17v.5"/></svg></span>ДОХИО гарвал</h2>
+          <ul>
+            <li>Амьтан улаан хүрээгээр тэмдэглэгдэж (хүрээ олдохгүй бол зургийн ирмэг улаанаар анивчина), зурган дээр улаан <b>ДОХИО</b> гарч, дуу дуугарна.</li>
+            <li>Илрүүлэлт бүртгэлд (Google Sheet) цагтайгаа хадгалагдана.</li>
+            <li>Admin-ий самбар дээр таны камерын карт улаан болж, admin-д дуут дохио очно (15 секунд тутам шинэчлэгддэг).</li>
+            <li>Ижил амьтан дараалан 3 удаа танигдсаны дараа л бүртгэгдэнэ — ганц буруу кадраар дохио өгөхгүй.</li>
+          </ul>
+        </div>
+        <div class="card gcard">
+          <h2><span class="gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.2"/></svg></span>P(аюул) гэж юу вэ</h2>
+          <p>Систем амьтан бүрийг хараад «энэ нь махчин байх магадлал»-ыг <b>0-ээс 1</b> хүртэлх тоогоор гаргана.</p>
+          <ul>
+            <li><b>0.45-аас дээш</b> бол ДОХИО.</li>
+            <li>Жишээ: 0.91 — махчин байх магадлал өндөр; 0.04 — аюулгүй мал.</li>
+            <li>Камер хуудасны <b>Босго T</b> гулсуулгаар өөрчилж болно: бага болговол махчныг алдах нь цөөрөх ч худал дохио олширно.</li>
+          </ul>
+        </div>
+        <div class="card gcard">
+          <h2><span class="gi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.5"/></svg></span>Анхаарах</h2>
+          <ul>
+            <li>Камер ажиллаж байхад хөтчийн <b>табыг хаахгүй</b>. Заавар, Бүртгэл рүү шилжихэд камер ажилласаар байна.</li>
+            <li>Компьютер, утасны <b>дэлгэцийг унтраахгүй</b> — унтарвал хөтөч камерыг зогсоож болно.</li>
+            <li><b>Интернэт тасарвал</b> илрүүлэлт төхөөрөмж дээр дараалалд хадгалагдаж, холбогдмогц өөрөө илгээгдэнэ.</li>
+            <li><b>Дуу гарахгүй</b> бол хуудсан дээр нэг удаа товшино — хөтөч товшихоос өмнө дуу гаргахыг хориглодог.</li>
+          </ul>
+        </div>
+        <div class="card gcard">
+          <h2><span class="gi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 017 0v3"/></svg></span>Нууцлал</h2>
+          <ul>
+            <li>Камерын <b>зураг, видео хаашаа ч илгээгддэггүй</b> — таних тооцоо таны хөтөч дотор хийгдэнэ.</li>
+            <li>Google Sheet-д зөвхөн: камерын нэр, таны нэр, амьтны анги, магадлал, P(аюул), дохио эсэх, цаг.</li>
+            <li>Таны бүртгэлийг зөвхөн та болон admin харна.</li>
+          </ul>
+        </div>
+        <div class="card gcard faq">
+          <h2><span class="gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9a2 2 0 113 1.7c-.7.4-1 .8-1 1.6M12 14.2v.3"/></svg></span>Түгээмэл асуулт</h2>
+          <details><summary>Камер асахгүй байна</summary>
+            <p>Хаягийн мөрний камерын дүрс дээр дарж зөвшөөрөл өгнө. Өөр програм (Zoom г.м) камер ашиглаж байвал хаана. Хуудсыг дахин ачаална.
+            «Загвар ачаалж байна» удаан байвал интернэтээ шалгана.</p></details>
+          <details><summary>Бүртгэл харагдахгүй байна</summary>
+            <p>Бүртгэл хуудсанд <b>Шинэчлэх</b> дарна. Мөр нь ижил амьтан 3 удаа танигдсаны дараа үүснэ. Интернэт тасарсан бол доод мөрөнд
+            «дараалалд хүлээж байна» гэж гарна — холбогдмогц илгээгдэнэ.</p></details>
+          <details><summary>Нууц үгээ мартсан</summary>
+            <p>Admin-д хандана. Нууц үг сэргээх товч байхгүй: admin Google Sheet-ийн <b>Users</b> хуудаснаас таны мөрийг устгасны дараа ижил нэрээр дахин бүртгүүлж, admin зөвшөөрнө.</p></details>
+          <details><summary>Бүртгүүлсэн ч нэвтэрч чадахгүй байна</summary>
+            <p>Шинэ бүртгэлийг admin зөвшөөрсний дараа л нэвтэрнэ. Admin-д мэдэгдэнэ үү.</p></details>
+        </div>
+        <div class="card gcard gwide">
+          <h2><span class="gi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span>Тухай</h2>
+          <p style="margin:0">Малчны хамгаалагч нь ноутбук, утасны камераар 9 төрлийн амьтан таньж, чоно, баавгай, ирвэс илэрвэл дохио өгдөг систем.
+          I.ETC320 «Эрчим хүчний мэдээллийн систем ба хиймэл оюун ухаан» хичээлийн бие даалтын ажил.</p>
+        </div>
+      </div>
     </section>
 
     <!-- ================= Хэрэглэгчид (зөвхөн admin) ================= -->
@@ -632,6 +752,18 @@
       </div>
     </section>
   </main>
+</div>
+<!-- ================= Танилцуулга: анх нэвтрэхэд 3 алхам (хэрэглэгч бүрт localStorage-д нэг удаа) ================= -->
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introT" hidden>
+  <div class="card intro-card">
+    <div class="intro-top"><span class="gi" id="introIco" aria-hidden="true"></span><span class="muted small" id="introN">1 / 3</span></div>
+    <h2 id="introT"></h2>
+    <p id="introP"></p>
+    <div class="intro-acts">
+      <div class="intro-dots" id="introDots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="ctrl" style="margin:0"><button class="btn" id="introOk" type="button">Ойлголоо</button><button class="btn primary" id="introNext" type="button">Дараа</button></div>
+    </div>
+  </div>
 </div>
 <div class="tip" id="tip"></div>
 
@@ -1090,8 +1222,8 @@ $("tslider").oninput = (e) => {
 
 // ======================= Хуудас солих (#hash) =======================
 // Admin бүх хуудас; хэрэглэгч зөвхөн Камер + өөрийн бүртгэл (жинхэнэ хамгаалалт серверт: list/stats/users)
-const PAGES_ADMIN = ["dashboard", "camera", "log", "users", "counts", "results", "how", "about"];
-const PAGES_USER = ["camera", "log"];
+const PAGES_ADMIN = ["dashboard", "camera", "log", "guide", "users", "counts", "results", "how", "about"];
+const PAGES_USER = ["camera", "log", "guide"];
 const currentPage = () => {
   const h = location.hash.slice(1), ok = isAdmin() ? PAGES_ADMIN : PAGES_USER;
   return ok.includes(h) ? h : ok[0];
@@ -1426,6 +1558,41 @@ $("loginForm").onsubmit = async (ev) => {
   }
 };
 
+// ======================= Танилцуулга: анх нэвтрэхэд 3 алхам =======================
+// Хэрэглэгч (user) бүрт нэг удаа (localStorage). Admin-д автоматаар гарахгүй; Заавар → «Танилцуулгыг дахин харах».
+const INTRO_KEY = "malchny_intro_v1:";
+const INTRO = [
+  { ico: `<svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>`, t: "1. Камераа асаа", p: "Камер хуудсанд камерын нэрээ (жишээ нь «Хойд хашаа») бичээд «Камер асаах» дарна. Хөтөч зөвшөөрөл асуувал «Зөвшөөрөх» дарна." },
+  { ico: `<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`, t: "2. Зөв байрлуул", p: "Камерыг хашаа руу хандуулж, хөдлөхгүй газар тавина. Амьтан 30 см – 1 м орчим зайд, гэрэлтэй үед сайн танигдана." },
+  { ico: `<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20Z"/><path d="M12 10v4M12 17v.5"/></svg>`, t: "3. ДОХИО гарвал", p: "Чоно, баавгай, ирвэс илэрвэл улаан ДОХИО, дуу гарч, бүртгэлд хадгалагдаж admin-д мэдэгдэнэ. Камер ажиллаж байхад табыг хаахгүй." },
+];
+let introI = 0;
+function introRender() {
+  const st = INTRO[introI], last = introI === INTRO.length - 1;
+  $("introIco").innerHTML = st.ico; $("introT").textContent = st.t; $("introP").textContent = st.p;
+  $("introN").textContent = `${introI + 1} / ${INTRO.length}`;
+  $("introDots").querySelectorAll("i").forEach((d, k) => d.classList.toggle("on", k === introI));
+  $("introNext").hidden = last;
+  $("introOk").className = "btn" + (last ? " primary" : "");
+}
+/** force = Заавраас дахин харах; үгүй бол зөвхөн user, анх удаа */
+function showIntro(force = false) {
+  $("intro").hidden = true;
+  if (!sess) return;
+  let seen = false;
+  try { seen = !!localStorage.getItem(INTRO_KEY + sess.username); } catch { /* localStorage хаалттай */ }
+  if (!force && (isAdmin() || seen)) return;
+  introI = 0; introRender(); $("intro").hidden = false; $(introI < INTRO.length - 1 ? "introNext" : "introOk").focus();
+}
+function closeIntro() {
+  $("intro").hidden = true;
+  if (sess) try { localStorage.setItem(INTRO_KEY + sess.username, "1"); } catch { /* localStorage хаалттай */ }
+}
+$("introNext").onclick = () => { if (introI < INTRO.length - 1) { introI++; introRender(); $(introI < INTRO.length - 1 ? "introNext" : "introOk").focus(); } };
+$("introOk").onclick = closeIntro;
+$("introAgain").onclick = () => showIntro(true);
+$("intro").addEventListener("keydown", (e) => { if (e.key === "Escape") closeIntro(); });
+
 /** Нэвтэрсний дараа: эрхээр цэс харуулж, өгөгдөл татна (Apps Script түгжээтэй тул нэг нэгээр) */
 function startSession() {
   $("login").hidden = true; $("app").inert = false; loginMsg("");
@@ -1441,6 +1608,7 @@ function startSession() {
   renderAll(); route(); queueInfo();
   flushQueue();
   loadList().then(() => (isAdmin() ? loadUsers().then(loadStats) : null));
+  showIntro();
 }
 
 /** Гарах / токены хугацаа дууссан: камер зогсож, дэлгэцэн дээрх өгөгдөл арилна (илгээгээгүй дараалал хадгалагдана) */

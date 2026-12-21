@@ -13,7 +13,8 @@ Code.gs       59 PASS, 0 FAIL
 index main    33 PASS, 0 FAIL
 index stale    1 PASS, 0 FAIL
 index t3      26 PASS, 0 FAIL
-НИЙТ: 119 PASS, 0 FAIL
+index guide   14 PASS, 0 FAIL
+НИЙТ: 133 PASS, 0 FAIL
 ```
 FAIL гарвал мөр бүрийн доор шалтгааныг (`→ ...`) хэвлэнэ. Код 1-ээр дуусна.
 
@@ -24,6 +25,7 @@ FAIL гарвал мөр бүрийн доор шалтгааныг (`→ ...`) 
 | `web/tests_main.js` | index main, 33 | Нэвтрэх дэлгэц, Admin / User эрх, бүртгүүлэх, хэрэглэгч зөвшөөрөх/хаах, бүртгэлийн шүүлтүүр, log дараалал (сүлжээгүй үед), XSS |
 | `web/stale_head.js` + `stale_tail.js` | index stale, 1 | 7 цагийн өмнөх токен → нэвтрэх дэлгэц, сервер дуудахгүй (34-р тест) |
 | `web/tests3.js` | index t3, 26 | Камерын карт (хэвийн / ДОХИО / Холбоогүй), 15 сек тутмын stats, admin banner + дуу, «Ойлголоо», «Илэрсэн цаг» |
+| `web/tests_guide.js` | index guide, 14 | 5-р шат: Заавар цэс (user, admin), анх нэвтрэхэд 3 алхмын танилцуулга хэрэглэгч бүрт нэг удаа, «Дахин харах», Escape, Камерын «?» товч |
 | `web/mock.js` | — | Хуурамч Apps Script сервер: `fetch(API_URL)`-ийг сольж хариулна |
 | `web/shot_admin.js` | — | (тест биш) admin-аар нэвтэрч 3 камертай самбар харуулна — дэлгэцийн зураг авахад |
 
