@@ -17,10 +17,13 @@ import_dataset.py — Kaggle-ээс татсан dataset-үүдээс dataset/<�
   1) Dataset бүрийг downloads/<нэр>/ хавтсанд задлана, жишээ нь:
        downloads/animals10/raw-img/cane/...
        downloads/bigcats/train/SNOW LEOPARD/...
-  2) python import_dataset.py           -> зөвхөн юу олдсоныг харуулна (DRY_RUN)
+  2) python tools/import_dataset.py           -> зөвхөн юу олдсоныг харуулна (DRY_RUN)
   3) DRY_RUN = False болгоод дахин ажиллуулна -> хуулна
-Kaggle CLI байвал:  python import_dataset.py --download  (KAGGLE_DATASETS-ийг татна)
+Kaggle CLI байвал:  python tools/import_dataset.py --download  (KAGGLE_DATASETS-ийг татна)
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # animal_guard/
+sys.path.insert(0, ROOT); os.chdir(ROOT)   # common.py-г олж, dataset/ зэрэг замыг root-оос уншина
 import csv
 import hashlib
 import os

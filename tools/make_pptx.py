@@ -1,12 +1,15 @@
 """
 make_pptx.py — танилцуулгын слайд (presentation/Malchny_hamgaalagch.pptx) үүсгэнэ.
 
-Ажиллуулах:  python make_pptx.py
+Ажиллуулах:  python tools/make_pptx.py
 Шаардлага:   python-pptx, qrcode (venv-д суусан)
 Бүх тоо results_log.md / STATUS.md-ээс (5-fold group CV × 3 seed, нэг test 390, det_eval, unknown_eval).
 7-р слайдын жишээ тооцоо = model/lr.json + features.npz (EXAMPLE_IMAGE) — доорх EXAMPLE_* дээр.
 [ ] доторх текст = хэрэглэгч нөхөх нүд (сургууль, нэр, багш, огноо, тоо — эх сурвалж, дэлгэцийн зураг).
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # animal_guard/
+sys.path.insert(0, ROOT); os.chdir(ROOT)   # common.py-г олж, dataset/ зэрэг замыг root-оос уншина
 import os
 from qrcode.main import QRCode   # qrcode/__init__.py хоосон (өөр багц дарсан) тул main-аас шууд
 from pptx import Presentation

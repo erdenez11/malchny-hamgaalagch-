@@ -68,6 +68,20 @@ P(аюул) = p_чоно + p_баавгай + p_ирвэс  ≥  T  ->  ДОХИ
 | `Code.gs` | Google Apps Script: вэбээс ирсэн илрүүлэлтийг Sheet-ийн `log`, `toollogo`-д бичнэ | HTTP GET → Google Sheet |
 | `animals.xlsx` | Excel загвар (4 хуудас) | — |
 
+### Хавтасны бүтэц
+| Хавтас | Юу байдаг | GitHub-д |
+|---|---|---|
+| `./` (root) | Үндсэн код: дээрх хүснэгтийн `.py`, `index.html`, `check_setup.py`, баримт (`README`, `STATUS`, `CHANGELOG_MN`, `results_log`, `CREDITS`) | Тийм |
+| `model/`, `img/`, `fonts/`, `presentation/` | Вэбийн загвар, зураг/лого, фонт, графикууд (index.html шууд ачаална, GitHub Pages-д root-д байх ёстой) | Тийм |
+| `apps_script/` | Google Apps Script сервер (`Code.gs`), тохируулах заавар, `test_api.py` | Тийм |
+| `tests/` | Google, камергүй mock тест (`python tests/run_tests.py`) | Тийм |
+| `tools/` | Dataset бэлдэх (`import_dataset`, `fetch_*`, `add_to_other`, `balance`, `audit*`, `candidates`) ба тайлангийн тоо/график гаргах (`cv_eval`, `learning_curve`, `make_figures`, `unknown_eval`, `make_pptx`). `animal_guard/`-аас: `python tools/<нэр>.py` | Тийм |
+| `archive/` | Хуучин туршилт (`det_eval`, `live_det`), дизайны ноорог, хуучин хуудас, audit-ийн гаралт — зөвхөн локалд | Үгүй |
+| `dataset/`, `dataset_extra/`, `downloads/`, `unknown_test/`, `alerts/` | Зураг, татсан өгөгдөл, live-ийн дохионы кадр | Үгүй |
+
+`tools/`, `archive/` доторх скрипт бүрийн эхэнд 3 мөр бий: `animal_guard/`-ийг `sys.path`-д нэмж, `os.chdir` хийнэ —
+тиймээс `common.py`-г олж, `dataset/`, `presentation/` замыг хаанаас ч ажиллуулсан зөв уншина.
+
 ---
 
 ## 3. Ажиллуулах (PyCharm)
@@ -136,14 +150,14 @@ PyCharm-д `index.html`-г нээгээд баруун дээд буланд г�
 
 ### Дизайн ба тест
 - Дизайн «Тал нутаг»: гүн ногоон = аюулгүй, улаан = ДОХИО, шар = accent. Нэвтрэх дэлгэцийн зураг, лого `img/`-д, эх сурвалж `CREDITS.md`-д.
-  Дизайны ноорог: `design_preview/`. GitHub-д `img/` хавтсыг заавал оруулна (зураг, favicon).
-- Google, камергүй mock тест: `python tests\run_tests.py` (Code.gs 59 + вэб 34 + 26 = 119). Дэлгэрэнгүй: `tests/README.md`.
+  Дизайны ноорог: `archive/design_preview/` (локалд). GitHub-д `img/` хавтсыг заавал оруулна (зураг, favicon).
+- Google, камергүй mock тест: `python tests\run_tests.py` (Code.gs 59 + вэб 33 + 1 + 26 + 14 = 133). Дэлгэрэнгүй: `tests/README.md`.
 
 ### GitHub-д тавих
 1. github.com → **+** → **New repository** → нэр `malchny-hamgaalagch` → **Public** → Create
 2. **uploading an existing file** → доорх файлуудыг чирч оруулаад → **Commit changes**
-   - Оруулна: бүх `.py`, `index.html`, `Code.gs`, `README.md`, `requirements.txt`, `animals.xlsx`, `confusion_matrix.png`, **`model`, `img`, `fonts` хавтас**
-   - Оруулахгүй: `dataset`, `downloads`, `alerts`, `features.npz`, `model.pkl`, `.idea`, `__pycache__`
+   - Оруулна: root-ийн `.py`, `index.html`, `README.md`, `requirements.txt`, **`model`, `img`, `fonts`, `presentation` (png), `apps_script`, `tests`, `tools` хавтас**
+   - Оруулахгүй: `dataset`, `downloads`, `alerts`, `archive`, `animals.xlsx`, `*.pptx`, `features.npz`, `model.pkl`, `.idea`, `__pycache__` (`.gitignore`-д бий)
 3. **Settings → Pages** → Source: `Deploy from a branch` → Branch: `main`, `/ (root)` → **Save**
 4. 1–3 минутын дараа: `https://<таны-нэр>.github.io/malchny-hamgaalagch/` — энэ холбоосыг багшид илгээнэ
 

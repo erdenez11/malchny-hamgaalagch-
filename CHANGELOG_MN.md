@@ -2,6 +2,19 @@
 
 Шинэ өөрчлөлт хамгийн дээр бичигдэнэ.
 
+## 2026-12-22 — 16. Хавтас цэгцлэв: tools/, archive/
+- **Буцах цэг:** `git tag v6-before-cleanup`.
+- **tools/** (`git mv`, түүх хадгалагдсан): import_dataset, balance, fetch_openimages, fetch_other, add_to_other, audit, audit_html,
+  candidates, cv_eval, learning_curve, make_figures, unknown_eval, make_pptx. Тус бүрийн эхэнд 3 мөр
+  (`ROOT` = animal_guard; `sys.path.insert(0, ROOT)`; `os.chdir(ROOT)`) — common.py олдож, `dataset/`, `presentation/` замууд хэвээр.
+- **archive/** (локалд, `.gitignore`-д `archive/`, GitHub-аас `git rm --cached`): det_eval.py, live_det.py (детекторын туршилт, зогсоосон;
+  det_eval нь tools/make_figures-г олохоор нэмэлт 1 мөртэй), design_preview/, design_a–d.html, index_old.html, audit_*.csv/html.
+- **Устгасан:** `__pycache__/` (root, tests, apps_script). Өөр юу ч устгаагүй; dataset, animals.xlsx, pptx хөндөөгүй.
+- Командууд `python tools/<нэр>.py` болсон (скриптийн docstring, STATUS, README). README-д «Хавтасны бүтэц» хүснэгт.
+  `.idea` Run config: balance, import_dataset → tools/.
+- **Шалгалт:** 9 үндсэн модуль + tools 13 + archive 2 — import 0 алдаа; `tools/make_figures.py`-г `C:\`-ээс ажиллуулахад
+  `presentation/`-д 4 png бичсэн (байтаар өмнөхтэй ижил).
+
 ## 2026-12-22 — 15. animals.xlsx, *.pptx-ийг git-ээс гаргасан
 - `git rm --cached animals.xlsx presentation/Malchny_hamgaalagch.pptx` — файлууд локалд хэвээр, цаашид GitHub-д орохгүй.
 - `.gitignore`-д `animals.xlsx`, `*.pptx` нэмсэн (`Malchny_hamgaalagch_source.pptx` ч хамаарна).

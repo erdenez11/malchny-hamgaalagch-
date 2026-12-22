@@ -4,9 +4,12 @@ cv_eval.py — 5-fold group CV × 3 seed (ГОЛ ТОО). Бүх зураг нэ
 Group: embedding cos ≥ 0.97 = нэг бүлэг (train.py-тэй ижил), StratifiedGroupKFold.
 Загвар: LR (C = 10, class_weight balanced, тольдсон зураг зөвхөн сургалтад), босго T = 0.45.
 
-Ажиллуулах:  python cv_eval.py                        (features.npz)
-             python cv_eval.py хуучин.npz шинэ.npz    (хоёрыг харьцуулна)
+Ажиллуулах:  python tools/cv_eval.py                        (features.npz)
+             python tools/cv_eval.py хуучин.npz шинэ.npz    (хоёрыг харьцуулна)
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # animal_guard/
+sys.path.insert(0, ROOT); os.chdir(ROOT)   # common.py-г олж, dataset/ зэрэг замыг root-оос уншина
 import sys
 import numpy as np
 from sklearn.model_selection import StratifiedGroupKFold

@@ -12,10 +12,13 @@ HTML       -> audit_new_<анги>.html  (checkbox "Хасах" + "Жагсаа�
   3) embedding cos < GROUP_COS (0.97) — dataset-ийн зураг болон бусад нэр дэвшигчтэй бараг ижил биш
   4) богино тал ≥ MIN_SIDE
 
-Ажиллуулах:  python candidates.py wolf      (downloads/archive3/data/wolves, 25)
-             python candidates.py bear      (downloads/openimages/bear, 90)
-Дараа нь  :  python candidates.py add <анги> <тоо> <хасах.txt>  (хэрэглэгчийн хасах жагсаалт, үлдсэнээс нэмнэ)
+Ажиллуулах:  python tools/candidates.py wolf      (downloads/archive3/data/wolves, 25)
+             python tools/candidates.py bear      (downloads/openimages/bear, 90)
+Дараа нь  :  python tools/candidates.py add <анги> <тоо> <хасах.txt>  (хэрэглэгчийн хасах жагсаалт, үлдсэнээс нэмнэ)
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # animal_guard/
+sys.path.insert(0, ROOT); os.chdir(ROOT)   # common.py-г олж, dataset/ зэрэг замыг root-оос уншина
 import csv
 import hashlib
 import html
@@ -238,12 +241,12 @@ def add(cls, n_add, remove_file):
 
 
 def main():
-    if len(sys.argv) >= 5 and sys.argv[1] == "add":           # python candidates.py add wolf 17 hasah.txt
+    if len(sys.argv) >= 5 and sys.argv[1] == "add":           # python tools/candidates.py add wolf 17 hasah.txt
         return add(sys.argv[2], int(sys.argv[3]), sys.argv[4])
     cls = sys.argv[1] if len(sys.argv) > 1 else "wolf"
     if cls not in SOURCES:
         raise SystemExit(f"анги: {list(SOURCES)}")
-    n_want = int(sys.argv[2]) if len(sys.argv) > 2 else None       # python candidates.py bear 70
+    n_want = int(sys.argv[2]) if len(sys.argv) > 2 else None       # python tools/candidates.py bear 70
     out_dir = os.path.join(EXTRA_DIR, f"candidates_{cls}")
     rnd = 1 + (os.path.isdir(out_dir) and any(f.startswith("new_") for f in os.listdir(out_dir)))
     make_html(cls, collect(cls, n_want), suffix="" if rnd == 1 else "_2")

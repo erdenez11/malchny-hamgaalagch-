@@ -13,8 +13,11 @@ dataset/other/-д хадгална. fetch_openimages.py-ийн аргыг (crop_
   * dataset/other/-д яг ижил (md5) зураг байвал алгасна.
 
 Анхаар: fiftyone суусан байх ёстой (дахин суулгахгүй). Интернэт хэрэгтэй.
-Ажиллуулах: python fetch_other.py
+Ажиллуулах: python tools/fetch_other.py
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # animal_guard/
+sys.path.insert(0, ROOT); os.chdir(ROOT)   # common.py-г олж, dataset/ зэрэг замыг root-оос уншина
 import csv
 import hashlib
 import os

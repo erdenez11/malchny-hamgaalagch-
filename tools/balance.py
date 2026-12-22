@@ -13,12 +13,15 @@ balance.py — dataset/ доторх анги бүрийн зургийн тоо
     мэт хэт сайн гарна. Тиймээс train.py дотор link_aug_groups() ба test-ээс aug_ хасах мөр байх ёстой.
 
 Ажиллуулах:
-    python balance.py              -> зөвхөн тоо харуулна (юу ч өөрчлөхгүй)
-    python balance.py --run        -> илүүг зөөнө (цөөн ангид хүрэлцээгүйг хэвлэнэ)
-    python balance.py --run --fill -> илүүг зөөж, дутууг aug_ зургаар нөхнө
-    python balance.py --undo       -> dataset_extra-г буцаан зөөж, aug_ зургийг устгана
+    python tools/balance.py              -> зөвхөн тоо харуулна (юу ч өөрчлөхгүй)
+    python tools/balance.py --run        -> илүүг зөөнө (цөөн ангид хүрэлцээгүйг хэвлэнэ)
+    python tools/balance.py --run --fill -> илүүг зөөж, дутууг aug_ зургаар нөхнө
+    python tools/balance.py --undo       -> dataset_extra-г буцаан зөөж, aug_ зургийг устгана
 Дараа нь: python extract.py -> python train.py
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # animal_guard/
+sys.path.insert(0, ROOT); os.chdir(ROOT)   # common.py-г олж, dataset/ зэрэг замыг root-оос уншина
 import os
 import sys
 import shutil
@@ -163,7 +166,7 @@ def main(args):
             act, after = "тэнцүү", n
         print(f"{cls:<13}{mn:<9}{n:>6}{n_aug:>6}{'':>4}{after:>7}  {act}")
     if not run:
-        print("\n(Зөвхөн харуулав. Өөрчлөхийн тулд: python balance.py --run [--fill])")
+        print("\n(Зөвхөн харуулав. Өөрчлөхийн тулд: python tools/balance.py --run [--fill])")
 
 
 if __name__ == "__main__":

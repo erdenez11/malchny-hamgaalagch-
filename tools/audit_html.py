@@ -8,10 +8,13 @@ audit_html.py — audit_<анги>.csv-ээс зурагтай HTML хуудас
 - Зураг бүрт "Хасах" checkbox; доод талд "Жагсаалт хуулах" товч -> файлын нэрс clipboard-д.
 - Зургууд base64 хэлбэрээр HTML дотор -> интернэт, өөр файл шаардахгүй, нэг файл.
 
-Ажиллуулах:  python audit_html.py          (чоно — анхдагч)
-             python audit_html.py goat
+Ажиллуулах:  python tools/audit_html.py          (чоно — анхдагч)
+             python tools/audit_html.py goat
 Гаралт    :  audit_<анги>.html
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # animal_guard/
+sys.path.insert(0, ROOT); os.chdir(ROOT)   # common.py-г олж, dataset/ зэрэг замыг root-оос уншина
 import base64
 import csv
 import html
@@ -42,7 +45,7 @@ def thumb_b64(path):
 def read_rows(cls):
     path = OUT_PATTERN.format(cls)
     if not os.path.exists(path):
-        raise SystemExit(f"{path} алга — эхлээд python audit.py {cls}")
+        raise SystemExit(f"{path} алга — эхлээд python tools/audit.py {cls}")
     with open(path, encoding="utf-8-sig") as f:
         return [r for r in csv.DictReader(f) if r["suspicious"] == "1"]
 

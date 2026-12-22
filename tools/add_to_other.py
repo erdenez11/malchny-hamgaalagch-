@@ -10,8 +10,11 @@ add_to_other.py — downloads/-аас 9 ангид ОРООГҮЙ амьтны �
   * dataset/other/-д ижил md5 байвал алгасна. Жижиг (< MIN_SIDE) зургийг алгасна.
   * MAX_SIDE хүртэл жижигрүүлж хадгална; sources.csv-д бичнэ (md5 = ЭХ файлын md5).
 Эх файл downloads/-д хэвээр үлдэнэ (хуулна).
-Ажиллуулах: python add_to_other.py
+Ажиллуулах: python tools/add_to_other.py
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # animal_guard/
+sys.path.insert(0, ROOT); os.chdir(ROOT)   # common.py-г олж, dataset/ зэрэг замыг root-оос уншина
 import csv
 import hashlib
 import os

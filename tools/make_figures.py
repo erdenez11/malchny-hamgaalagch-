@@ -9,8 +9,11 @@ make_figures.py — PPT-д зориулсан графикуудыг presentatio
 
 Тоо: (1) нь model.pkl + features.npz-ээс шууд бодно. (2)–(4) нь results_log.md-д бичсэн,
 скриптийн гаралтаас авсан утгууд (2026-12-09).
-Ажиллуулах: python make_figures.py
+Ажиллуулах: python tools/make_figures.py
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # animal_guard/
+sys.path.insert(0, ROOT); os.chdir(ROOT)   # common.py-г олж, dataset/ зэрэг замыг root-оос уншина
 import os
 import joblib
 import numpy as np

@@ -14,8 +14,11 @@ learning_curve.py — сургалтын өгөгдлийг нэмэхэд үр 
 
 Оролт : features.npz, model.pkl
 Гаралт: presentation/learning_curve.png + хүснэгт дэлгэцэнд
-Ажиллуулах: python learning_curve.py
+Ажиллуулах: python tools/learning_curve.py
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # animal_guard/
+sys.path.insert(0, ROOT); os.chdir(ROOT)   # common.py-г олж, dataset/ зэрэг замыг root-оос уншина
 import os
 import joblib
 import numpy as np

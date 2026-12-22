@@ -17,10 +17,13 @@ audit.py — dataset/ доторх БУРУУ ШОШГОТОЙ байж болз
 Оролт : features.npz (extract.py), dataset/<анги>/*.jpg
 Гаралт: audit_<анги>.csv  (сэжигтэй нь эхэнд, "шалтгаан" баганад Монгол тайлбар)
 
-Ажиллуулах:  python audit.py              (чоно — анхдагч)
-             python audit.py goat         (нэг анги)
-             python audit.py --all        (бүх анги)
+Ажиллуулах:  python tools/audit.py              (чоно — анхдагч)
+             python tools/audit.py goat         (нэг анги)
+             python tools/audit.py --all        (бүх анги)
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # animal_guard/
+sys.path.insert(0, ROOT); os.chdir(ROOT)   # common.py-г олж, dataset/ зэрэг замыг root-оос уншина
 import csv
 import os
 import sys

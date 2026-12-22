@@ -6,11 +6,14 @@ unknown_eval.py — unknown_test/ (сургалтад ороогүй зүйл) �
   * Худал дохио = P(аюул) = p_wolf + p_bear + p_snow_leopard ≥ T
 
 Ажиллуулах:
-  python unknown_eval.py before          -> unknown_eval_before.json + presentation/unknown_test_before.png
-  python unknown_eval.py after           -> unknown_eval_after.json  + presentation/unknown_test_after.png
+  python tools/unknown_eval.py before          -> unknown_eval_before.json + presentation/unknown_test_before.png
+  python tools/unknown_eval.py after           -> unknown_eval_after.json  + presentation/unknown_test_after.png
                                             (after нь before-тэй ИЖИЛ зургууд дээр харьцуулна)
 Бүлэг, амьтны нэрийг unknown_test/unknown_list.csv-ээс уншина.
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # animal_guard/
+sys.path.insert(0, ROOT); os.chdir(ROOT)   # common.py-г олж, dataset/ зэрэг замыг root-оос уншина
 import csv
 import json
 import os

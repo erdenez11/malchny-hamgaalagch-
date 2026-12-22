@@ -1,10 +1,11 @@
-# STATUS — Малчны хамгаалагч (2026-12-21)
+# STATUS — Малчны хамгаалагч (2026-12-22)
 
 Дэлгэрэнгүй тоо: `results_log.md` · өөрчлөлт бүр: `CHANGELOG_MN.md` · git: `git log --oneline`.
 
 ## Одоогийн байдал
 | Зүйл | Байдал |
 | --- | --- |
+| Хавтасны бүтэц (12/22) | Цэгцэлсэн (CHANGELOG 16): root = үндсэн код + вэб; `tools/` = dataset бэлдэх, тоо/график гаргах 13 скрипт (`python tools/<нэр>.py`); `archive/` = det_eval, live_det, design_preview, хуучин хуудас, audit_* (зөвхөн локалд). Буцах цэг `v6-before-cleanup` |
 | Dataset | 1958 зураг: адуу 201, үхэр/хонь/ямаа/тэмээ/нохой/ирвэс 200, чоно 183, баавгай 124, other 250 (= `final-v1`; 200 болгож тэнцвэржүүлэх туршилт аюултай recall-ийг 0.956 → 0.949 бууруулсан тул буцаасан — CHANGELOG 13) |
 | Үнэлгээ | Group split (cos ≥ 0.97 = нэг бүлэг), StratifiedGroupKFold |
 | Загвар | MobileNetV3-Small (frozen) → LR, C = 10, T = 0.45, 10 анги (other орно) |
@@ -59,15 +60,15 @@ Test-д чоно 36–37 л байдаг тул нэг test-ийн тоо ±5 п
 ## presentation/ доторх графикууд (1920×1080, цагаан, Монгол гарчиг)
 | Файл | Агуулга | Дахин үүсгэх |
 | --- | --- | --- |
-| `confusion_matrix_mn.png` | Будлиантай матриц, 10 анги, test 390 | `python make_figures.py` |
-| `dataset_before_after.png` | Анги бүрийн зураг 1801 → 1958 | `python make_figures.py` |
-| `compare_test.png` | Цэвэрлэгээ өмнө ↔ дараа, нэг test | `python make_figures.py` |
-| `compare_cv.png` | Энгийн ↔ group 5-fold (найдвартай) | `python make_figures.py` |
-| `learning_curve.png` | Train 25/50/75/100%, 3 seed | `python learning_curve.py` |
-| `unknown_test_before.png` | Танихгүй амьтан, other 190 загвар (46 зураг) | `python unknown_eval.py before` |
-| `unknown_test_after.png` | Танихгүй амьтан өмнө ↔ дараа (ижил 36 зураг) | `python unknown_eval.py after` |
-| `detector_far.png` | Ойр / хол 35% / хол 20% (симуляц): шар хүрээ ↔ FasterRCNN, чонын ба аюултай recall | `python det_eval.py` → `python det_eval.py plot` |
-| `Malchny_hamgaalagch.pptx` (+ `qr_web.png`) | Танилцуулга, 20 слайд, 16:9, тэмдэглэлтэй | `python make_pptx.py` |
+| `confusion_matrix_mn.png` | Будлиантай матриц, 10 анги, test 390 | `python tools/make_figures.py` |
+| `dataset_before_after.png` | Анги бүрийн зураг 1801 → 1958 | `python tools/make_figures.py` |
+| `compare_test.png` | Цэвэрлэгээ өмнө ↔ дараа, нэг test | `python tools/make_figures.py` |
+| `compare_cv.png` | Энгийн ↔ group 5-fold (найдвартай) | `python tools/make_figures.py` |
+| `learning_curve.png` | Train 25/50/75/100%, 3 seed | `python tools/learning_curve.py` |
+| `unknown_test_before.png` | Танихгүй амьтан, other 190 загвар (46 зураг) | `python tools/unknown_eval.py before` |
+| `unknown_test_after.png` | Танихгүй амьтан өмнө ↔ дараа (ижил 36 зураг) | `python tools/unknown_eval.py after` |
+| `detector_far.png` | Ойр / хол 35% / хол 20% (симуляц): шар хүрээ ↔ FasterRCNN, чонын ба аюултай recall | `python archive/det_eval.py` → `python archive/det_eval.py plot` |
+| `Malchny_hamgaalagch.pptx` (+ `qr_web.png`) | Танилцуулга, 20 слайд, 16:9, тэмдэглэлтэй | `python tools/make_pptx.py` |
 
 `compare_test.png`, `compare_cv.png` нь other ангигүй үеийн (9 анги) цэвэрлэгээний харьцуулалт.
 
@@ -82,6 +83,6 @@ Test-д чоно 36–37 л байдаг тул нэг test-ийн тоо ±5 п
    `model/lr.json` 10 анги (other) зөв ачаалагдаж байгааг хөтөч дээр шалгах.
 2. ~~GitHub push~~ — хийгдсэн (2026-12-10). GitHub Pages ачаалагдаж байгааг шалгах.
 3. ~~**PPT**~~ — хийгдсэн (12/10): `presentation/Malchny_hamgaalagch.pptx`, 20 слайд (CHANGELOG 12), илтгэгчийн тэмдэглэлтэй
-   (`python make_pptx.py`, CHANGELOG 10). **Үлдсэн (хэрэглэгч):** [Сургууль], [Нэр, код], [Багш], [Огноо],
+   (`python tools/make_pptx.py`, CHANGELOG 10). **Үлдсэн (хэрэглэгч):** [Сургууль], [Нэр, код], [Багш], [Огноо],
    2-р слайдын [Тоо — эх сурвалж]; 4-р слайдын эх сурвалжийг шалгах (7-р жишээ = test зураг, 16-р = вэбийн дэлгэцийн зураг — CHANGELOG 11).
 4. Сонголттой: `TAILBAR_MN.md` (x, z = W·x + b, softmax p томьёо), README шинэчлэх; камераар `live.py` демо турших.

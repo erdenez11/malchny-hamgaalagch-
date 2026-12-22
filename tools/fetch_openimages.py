@@ -7,12 +7,15 @@ fetch_openimages.py — Google Open Images V7-оос ямаа, тэмээний 
     дүүргэнэ — live.py-ийн шар ROI хайрцагт амьтан дүүрсэн үетэй ижил нөхцөл болно.
 
 Гаралт: downloads/openimages/goat/*.jpg, downloads/openimages/camel/*.jpg
-        -> дараа нь python import_dataset.py (хавтасны нэр SYNONYMS-д таарна)
+        -> дараа нь python tools/import_dataset.py (хавтасны нэр SYNONYMS-д таарна)
 
 Суулгах:  pip install fiftyone       (том сан, нэг удаа)
-Ажиллуулах: python fetch_openimages.py                  (ямаа, тэмээ — анхдагч)
-            python fetch_openimages.py Bear bear 250     (нэг анги: Open Images нэр, хавтас, зургийн тоо)
+Ажиллуулах: python tools/fetch_openimages.py                  (ямаа, тэмээ — анхдагч)
+            python tools/fetch_openimages.py Bear bear 250     (нэг анги: Open Images нэр, хавтас, зургийн тоо)
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # animal_guard/
+sys.path.insert(0, ROOT); os.chdir(ROOT)   # common.py-г олж, dataset/ зэрэг замыг root-оос уншина
 import os
 import sys
 from common import read_image, write_image
@@ -97,15 +100,15 @@ def fetch(oi_name, folder):
 def main():
     global MAX_IMAGES
     classes = CLASSES
-    if len(sys.argv) >= 3:                         # python fetch_openimages.py Bear bear [250]
+    if len(sys.argv) >= 3:                         # python tools/fetch_openimages.py Bear bear [250]
         classes = {sys.argv[1]: sys.argv[2]}
         if len(sys.argv) >= 4:
             MAX_IMAGES = int(sys.argv[3])
     print(f"Open Images V7 ({SPLIT}) татаж байна — анх удаа удаан байж болно ...")
     for oi_name, folder in classes.items():
         fetch(oi_name, folder)
-    print("\nДараа нь: python import_dataset.py  (эхлээд DRY_RUN = True)"
-          "  эсвэл  python candidates.py <анги>  (шалгах нэр дэвшигч)")
+    print("\nДараа нь: python tools/import_dataset.py  (эхлээд DRY_RUN = True)"
+          "  эсвэл  python tools/candidates.py <анги>  (шалгах нэр дэвшигч)")
 
 
 if __name__ == "__main__":
