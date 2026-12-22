@@ -2,6 +2,12 @@
 
 Шинэ өөрчлөлт хамгийн дээр бичигдэнэ.
 
+## 2026-12-22 — 15. animals.xlsx, *.pptx-ийг git-ээс гаргасан
+- `git rm --cached animals.xlsx presentation/Malchny_hamgaalagch.pptx` — файлууд локалд хэвээр, цаашид GitHub-д орохгүй.
+- `.gitignore`-д `animals.xlsx`, `*.pptx` нэмсэн (`Malchny_hamgaalagch_source.pptx` ч хамаарна).
+- Анхаар: өмнөх push-ийн хувилбарууд GitHub-ийн түүхэнд үлдсэн.
+- Push-ийн өмнөх шалгалт: нууц үг/токен grep — олдсонгүй; `tests/run_tests.py` 133/133 PASS.
+
 ## 2026-12-21 — 13. 5-р шат: «Заавар» хуудас, анх нэвтрэхэд танилцуулга, Камерын «?» товч
 - **Буцах цэг:** `git tag v5-before-guide`.
 - **Заавар хуудас** (`#guide`, user ба admin, цэсэнд Камер, Бүртгэлийн доор): 9 карт, жижиг дүрстэй, томьёогүй —
