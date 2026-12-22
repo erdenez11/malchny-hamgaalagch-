@@ -22,7 +22,7 @@
 | Зүйл | Утга |
 | --- | --- |
 | Repo | `erdenez11/malchny-hamgaalagch-`, салаа `main` (`animal_guard/`-ийн `origin`) |
-| Push хийсэн commit | Анх `b41f5ca` (43 файл); дараа нь `38799e3` (детектор, камерын шалгалт); сүүлийнх нь — `git log -1 origin/main` (утасны бүтэн дэлгэц, 2026-12-10) |
+| Push хийсэн commit | Анх `b41f5ca` (43 файл); дараа нь `38799e3`; 2026-12-22 — `b6b4a7a` (нэвтрэлт, камерын карт, «Тал нутаг», Заавар; xlsx/pptx git-ээс гарсан, 133/133 PASS) |
 | Вэб | https://erdenez11.github.io/malchny-hamgaalagch-/ — Pages `main` салаанаас ("pages build and deployment") |
 
 ## Эцсийн тоо — 5-fold group CV × 3 seed дундаж (ГОЛ ТОО, тайланд үүнийг)
